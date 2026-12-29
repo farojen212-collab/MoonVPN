@@ -66,6 +66,9 @@ object Prefs {
     fun warpAccount(c: Context): String = sp(c).getString("warp_account", null).orEmpty()
     fun setWarpAccount(c: Context, json: String?) = sp(c).edit().putString("warp_account", json.orEmpty()).apply()
 
+    fun gephSecret(c: Context): String = sp(c).getString("geph_secret", null).orEmpty()
+    fun setGephSecret(c: Context, secret: String) = sp(c).edit().putString("geph_secret", secret).apply()
+
     fun skippedUpdateVersion(c: Context): String = sp(c).getString("skipped_update", null).orEmpty()
     fun setSkippedUpdateVersion(c: Context, v: String?) = sp(c).edit().putString("skipped_update", v.orEmpty()).apply()
 

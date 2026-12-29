@@ -32,6 +32,14 @@ object ExternalApps {
             R.color.tile_orange, Kind.EMBEDDED, R.string.apps_free_badge, engine = Engines.WARP
         ),
         App(
+            "tor", R.string.tile_tor, R.string.apps_embedded_tor_desc, R.drawable.ic_globe,
+            R.color.tile_teal, Kind.EMBEDDED, R.string.apps_free_badge, engine = Engines.TOR
+        ),
+        App(
+            "geph", R.string.tile_geph, R.string.apps_embedded_geph_desc, R.drawable.ic_bolt,
+            R.color.tile_red, Kind.EMBEDDED, R.string.apps_free_badge, engine = Engines.GEPH
+        ),
+        App(
             "xray", R.string.tile_xray, R.string.apps_embedded_xray_desc, R.drawable.ic_server,
             R.color.tile_blue, Kind.EMBEDDED, R.string.apps_free_badge, engine = Engines.XRAY
         )
@@ -44,7 +52,7 @@ object ExternalApps {
             listOf("org.torproject.android"), "https://orbot.app"
         ),
         App(
-            "geph", R.string.ext_geph_name, R.string.ext_geph_desc, R.drawable.ic_bolt,
+            "gephapp", R.string.ext_geph_name, R.string.ext_geph_desc, R.drawable.ic_bolt,
             R.color.tile_purple, Kind.INSTALLABLE, R.string.apps_free_badge,
             listOf("io.geph.android"), "https://geph.io"
         ),

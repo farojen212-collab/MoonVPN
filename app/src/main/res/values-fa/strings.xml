@@ -57,7 +57,7 @@
     <string name="servers_title">سرورها</string>
     <string name="search_hint">جستجوی سرور…</string>
     <string name="add_config">افزودن کانفیگ</string>
-    <string name="add_config_hint">لینک vless:// یا vmess:// یا trojan:// یا ss:// را بچسبانید</string>
+    <string name="add_config_hint">لینک vless:// یا vmess:// یا trojan:// یا ss:// یا wireguard:// را بچسبانید</string>
     <string name="add_config_invalid">لینک کانفیگ نامعتبر است</string>
     <string name="add_config_added">سرور اضافه شد</string>
     <string name="total_servers">%1$d سرور</string>
@@ -108,7 +108,7 @@
     <string name="section_app">برنامه</string>
     <string name="check_update">بررسی بروزرسانی برنامه</string>
     <string name="checking_update">در حال بررسی…</string>
-    <string name="about_text">Moon VPN یک کلاینت رایگان و متن‌باز VPN (GPL-3.0) است؛ بدون تبلیغ و بدون نسخه پولی. موتورها: سایفون (کتابخانه رسمی Psiphon)، وارپ کلادفلر (WireGuard) و Xray/V2Ray برای کانفیگ‌های رایگان VLESS/VMess/Trojan/Shadowsocks. هسته: Xray-core از طریق AndroidLibXrayLite. با الهام از پروژه‌های متن‌باز v2rayNG و MLM VPN.</string>
+    <string name="about_text">Moon VPN یک کلاینت رایگان و متن‌باز VPN (GPL-3.0) است؛ بدون تبلیغ و بدون نسخه پولی. موتورها: سایفون (کتابخانه رسمی Psiphon)، وارپ کلادفلر (WireGuard)، تور، گف و Xray/V2Ray برای کانفیگ‌های رایگان VLESS/VMess/Trojan/Shadowsocks/WireGuard. هسته: Xray-core از طریق AndroidLibXrayLite. با الهام از پروژه‌های متن‌باز v2rayNG و MLM VPN.</string>
     <string name="contact">ارتباط با ما</string>
     <string name="contact_telegram">تلگرام: @Sinasrcv</string>
     <string name="contact_email">ایمیل: farojen212@gmail.com</string>
@@ -120,12 +120,28 @@
     <string name="engine_xray">کانفیگ رایگان (Xray)</string>
     <string name="engine_warp">وارپ (Cloudflare WARP)</string>
     <string name="engine_psiphon">سایفون</string>
-    <string name="engine_xray_desc">سرورهای VLESS / VMess / Trojan / Shadowsocks که هر روز از کانال‌ها و اشتراک‌ها گرفته می‌شوند.</string>
+    <string name="engine_tor">تور</string>
+    <string name="engine_geph">گف</string>
+    <string name="engine_xray_desc">سرورهای VLESS / VMess / Trojan / Shadowsocks / WireGuard که هر روز از کانال‌ها و اشتراک‌ها گرفته می‌شوند.</string>
     <string name="engine_warp_desc">وارپ رایگان کلادفلر (WireGuard)؛ بدون حساب و بدون کانفیگ.</string>
     <string name="engine_psiphon_desc">شبکه رایگان عبور از فیلترینگ با سرورهای داخلی خودش؛ بدون ثبت‌نام.</string>
+    <string name="engine_tor_desc">شبکه پیازی رایگان با سه پرش؛ فقط اتصال مستقیم (بدون پل).</string>
+    <string name="engine_geph_desc">شبکه رایگان ساخته‌شده برای فیلترینگ شدید؛ حساب رایگان روی گوشی ساخته می‌شود، بدون ثبت‌نام.</string>
     <string name="err_warp_failed">ثبت‌نام وارپ ناموفق بود: %1$s</string>
     <string name="err_psiphon_failed">سایفون ناموفق بود: %1$s</string>
     <string name="err_psiphon_timeout">اتصال سایفون بیش از حد طول کشید. دوباره تلاش کنید.</string>
+    <string name="err_tor_unavailable">تور روی این دستگاه در دسترس نیست</string>
+    <string name="err_tor_failed">تور ناموفق بود: %1$s</string>
+    <string name="err_tor_timeout">ساخت مدارهای تور بیش از حد طول کشید. دوباره تلاش کنید.</string>
+    <string name="tor_bootstrap">راه‌اندازی تور %1$d%%</string>
+    <string name="err_geph_unavailable">گف روی این دستگاه در دسترس نیست</string>
+    <string name="err_geph_failed">گف ناموفق بود: %1$s</string>
+    <string name="err_geph_timeout">اتصال گف بیش از حد طول کشید. دوباره تلاش کنید.</string>
+    <string name="err_geph_register_timeout">ساخت حساب گف در ۲۰ دقیقه کامل نشد. دوباره تلاش کنید.</string>
+    <string name="geph_registering">در حال ساخت حساب رایگان گف… %1$d%%</string>
+    <string name="geph_connecting">گف در حال اتصال به یک خروجی…</string>
+    <string name="err_engine_died">%1$s به‌طور ناگهانی متوقف شد</string>
+    <string name="err_engine_unavailable">%1$s روی این دستگاه در دسترس نیست</string>
 
     <!-- Home -->
     <string name="connect_label">اتصال</string>
@@ -143,7 +159,7 @@
     <string name="tile_servers">سرورها</string>
     <string name="tile_refresh">بروزرسانی سرورها</string>
     <string name="tile_refreshing">در حال دریافت…</string>
-    <string name="tile_tor">تور (Orbot)</string>
+    <string name="tile_tor">تور</string>
     <string name="tile_geph">گف</string>
     <string name="tile_lantern">لانترن</string>
     <string name="tile_turbo">توربو VPN</string>
@@ -161,7 +177,7 @@
     <!-- Engines & apps hub -->
     <string name="apps_title">موتورها و برنامه‌ها</string>
     <string name="apps_subtitle">موتورهای رایگان داخل Moon VPN + برنامه‌های رایگان برای نصب</string>
-    <string name="apps_intro">Moon VPN سه موتور رایگان را داخل خودش دارد: سایفون، وارپ کلادفلر و کانفیگ‌های رایگان Xray (VLESS / VMess / Trojan / Shadowsocks) که هر روز بروزرسانی می‌شوند. برنامه‌های زیر سرویس‌های رایگان جداگانه‌ای هستند؛ چون به Moon VPN تعلق ندارند داخل آن ادغام نمی‌شوند، اما از همین‌جا با یک لمس باز یا نصب می‌شوند.</string>
+    <string name="apps_intro">Moon VPN پنج موتور رایگان را داخل خودش دارد: سایفون، وارپ کلادفلر، تور، گف و کانفیگ‌های رایگان Xray (VLESS / VMess / Trojan / Shadowsocks / WireGuard) که هر روز بروزرسانی می‌شوند. برنامه‌های زیر سرویس‌های رایگان جداگانه‌ای هستند؛ چون به Moon VPN تعلق ندارند داخل آن ادغام نمی‌شوند، اما از همین‌جا با یک لمس باز یا نصب می‌شوند.</string>
     <string name="apps_section_builtin">داخل Moon VPN</string>
     <string name="apps_section_external">برنامه‌ها و سرویس‌های رایگان</string>
     <string name="apps_disclaimer">برنامه‌هایی که با برچسب «اختصاصی» مشخص شده‌اند سرویس‌های بسته و متعلق به شرکت‌های خودشان هستند و بخشی از Moon VPN نیستند؛ Moon VPN هیچ‌کدام را داخل خودش قرار نمی‌دهد، تغییر نمی‌دهد یا نمی‌فروشد.</string>
@@ -179,7 +195,9 @@
     <string name="apps_free_badge">برنامه رایگان</string>
     <string name="apps_embedded_psiphon_desc">موتور داخلی. رایگان و بدون حساب؛ در پردازش جداگانه اجرا می‌شود و ترافیک را از Xray عبور می‌دهد.</string>
     <string name="apps_embedded_warp_desc">موتور داخلی. وارپ رایگان کلادفلر (WireGuard) با ثبت‌نام خودکار.</string>
-    <string name="apps_embedded_xray_desc">موتور داخلی. سرورهای رایگان VLESS / VMess / Trojan / Shadowsocks که هر روز از کانال‌های عمومی بروزرسانی می‌شوند.</string>
+    <string name="apps_embedded_xray_desc">موتور داخلی. سرورهای رایگان VLESS / VMess / Trojan / Shadowsocks / WireGuard که هر روز از کانال‌های عمومی بروزرسانی می‌شوند.</string>
+    <string name="apps_embedded_tor_desc">موتور داخلی. تور رایگان (شبکه پیازی) بدون پل؛ کند ولی سخت مسدود می‌شود.</string>
+    <string name="apps_embedded_geph_desc">موتور داخلی. حساب رایگان گف روی گوشی ساخته می‌شود؛ مناسب فیلترینگ شدید.</string>
     <string name="ext_orbot_name">تور (Orbot)</string>
     <string name="ext_orbot_desc">تور رایگان و متن‌باز برای اندروید؛ ترافیک را از چند رله عبور می‌دهد.</string>
     <string name="ext_geph_name">گف (Geph)</string>
@@ -197,7 +215,7 @@
     <string name="ext_openvpn_name">OpenVPN Connect</string>
     <string name="ext_openvpn_desc">کلاینت رسمی OpenVPN؛ به فایل .ovpn نیاز دارد.</string>
     <string name="ext_argo_name">آرگو پلاس</string>
-    <string name="ext_argo_desc">آرگو پلاس یک سرویس خصوصیِ خودِ MLM VPN است؛ برنامه مستقل نیست و از برنامه‌های دیگر قابل استفاده نیست. Moon VPN به‌جای آن سایفون، وارپ و کانفیگ‌های رایگان Xray را ارائه می‌دهد.</string>
+    <string name="ext_argo_desc">آرگو پلاس یک سرویس خصوصیِ خودِ MLM VPN است؛ برنامه مستقل نیست و از برنامه‌های دیگر قابل استفاده نیست. Moon VPN به‌جای آن سایفون، وارپ، تور، گف و کانفیگ‌های رایگان Xray را ارائه می‌دهد.</string>
     <string name="ext_mami_name">مامی VPN</string>
-    <string name="ext_mami_desc">مامی VPN یک سرویس بسته است که MLM VPN به آن وصل می‌شود؛ کلیدها و سرورهایش عمومی نیست و برنامه‌های دیگر نمی‌توانند آن را اضافه کنند. در Moon VPN از سایفون، وارپ یا کانفیگ‌های رایگان Xray استفاده کنید.</string>
+    <string name="ext_mami_desc">مامی VPN یک سرویس بسته است که MLM VPN به آن وصل می‌شود؛ کلیدها و سرورهایش عمومی نیست و برنامه‌های دیگر نمی‌توانند آن را اضافه کنند. در Moon VPN از سایفون، وارپ، تور، گف یا کانفیگ‌های رایگان Xray استفاده کنید.</string>
 </resources>

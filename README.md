@@ -2,7 +2,7 @@
 
 <div dir="rtl">
 
-**Moon VPN** یک فیلترشکن رایگان، متن‌باز و سریع برای اندروید است که سه موتور اتصال دارد: **Xray-core** (پروتکل‌های VLESS، VMess، Trojan و Shadowsocks — کانفیگ‌های V2Ray / v2rayNG / NPV)، **Psiphon** و **Cloudflare WARP**.
+**Moon VPN** یک فیلترشکن رایگان، متن‌باز و سریع برای اندروید است که پنج موتور اتصال دارد: **Xray-core** (پروتکل‌های VLESS، VMess، Trojan، Shadowsocks و WireGuard — کانفیگ‌های V2Ray / v2rayNG / NPV)، **Psiphon**، **Cloudflare WARP**، **Tor** و **Geph**.
 
 - ۱۰۰٪ رایگان، بدون تبلیغات، بدون ثبت‌نام و بدون جمع‌آوری اطلاعات
 - رابط کاربری تیره و مدرن با پشتیبانی کامل از **فارسی** و انگلیسی
@@ -31,7 +31,7 @@
 ## نحوه‌ی استفاده
 
 1. برنامه را باز کنید. در اولین اجرا، کانفیگ‌ها به‌صورت خودکار از کانال‌های تلگرام و اشتراک‌های تنظیم‌شده دریافت می‌شوند.
-2. موتور دلخواه را از شبکه‌ی کاشی‌های صفحه‌ی اصلی انتخاب کنید (Psiphon، WARP یا Xray) و دکمه‌ی بزرگ روشن/خاموش را بزنید تا VPN متصل شود. اگر سروری انتخاب نشده باشد، اولین سرور موجود انتخاب می‌شود.
+2. موتور دلخواه را از شبکه‌ی کاشی‌های صفحه‌ی اصلی انتخاب کنید (Psiphon، WARP، Tor، Geph یا Xray) و دکمه‌ی بزرگ روشن/خاموش را بزنید تا VPN متصل شود. اگر سروری انتخاب نشده باشد، اولین سرور موجود انتخاب می‌شود.
 3. با لمس کارت سرور یا دکمه‌ی «سرورها» می‌توانید لیست سرورها را ببینید، جستجو کنید، پینگ بگیرید، سرور دلخواه را انتخاب کنید، کانفیگ جدید اضافه کنید یا با نگه‌داشتن روی هر سرور آن را حذف کنید.
 4. دکمه‌ی «به‌روزرسانی کانفیگ‌ها» در صفحه‌ی اصلی (یا کشیدن به پایین در صفحه‌ی سرورها) لیست سرورها را فوراً تازه می‌کند.
 5. کادر جستجوی بالای کاشی‌ها، کاشی‌ها را بر اساس نام فارسی/انگلیسی فیلتر می‌کند.
@@ -40,22 +40,25 @@
 
 | موتور | توضیح | هزینه |
 |---|---|---|
-| **Xray** | کانفیگ‌های VLESS / VMess / Trojan / Shadowsocks که از کانال‌های عمومی تلگرام و اشتراک‌ها دریافت می‌شوند | رایگان |
+| **Xray** | کانفیگ‌های VLESS / VMess / Trojan / Shadowsocks / WireGuard که از کانال‌های عمومی تلگرام، اشتراک‌ها و لیست‌های عمومی WireGuard دریافت می‌شوند | رایگان |
 | **Psiphon** | کتابخانه‌ی رسمی Psiphon (psiphon-tunnel-core) همراه با سرورلیست رسمی داخل برنامه؛ در پروسه‌ی جداگانه اجرا می‌شود و ترافیک از طریق Xray به پروکسی SOCKS محلی آن هدایت می‌شود | رایگان |
 | **Cloudflare WARP** | ثبت‌نام خودکار حساب رایگان WARP و اتصال WireGuard از طریق هسته‌ی Xray | رایگان |
+| **Tor** | هسته‌ی Tor (نسخه‌ی ۰.۴.۹ از Orbot) به‌صورت پروسه‌ی جداگانه؛ ترافیک از پروکسی SOCKS محلی آن عبور می‌کند. **بدون پل** (Bridge) و بدون ترنسپورت‌های obfs4/meek/snowflake | رایگان |
+| **Geph** | موتور رسمی Geph 5 به‌صورت پروسه‌ی جداگانه؛ حساب رایگان (پازل اثبات کار) روی خود گوشی ساخته می‌شود، بدون ایمیل و بدون رمز | رایگان |
 
-Psiphon و WARP به هیچ کانفیگ یا اشتراکی نیاز ندارند؛ فقط موتور را انتخاب کنید و وصل شوید.
+Psiphon، WARP، Tor و Geph به هیچ کانفیگ یا اشتراکی نیاز ندارند؛ فقط موتور را انتخاب کنید و وصل شوید. بار اول در Geph ساخت حساب رایگان ممکن است چند دقیقه طول بکشد.
 
 ## سایر برنامه‌ها (هاب برنامه‌ها)
 
-صفحه‌ی «برنامه‌ها» فهرستی از ابزارهای رایگان و شناخته‌شده‌ی عبور از فیلترینگ را نشان می‌دهد. برنامه‌هایی که موتور متن‌باز و قابل‌جاسازی دارند (Tor/Orbot، Geph، Lantern، Proton VPN، Windscribe، Outline، OpenVPN Connect) از طریق گوگل‌پلی یا سایت رسمی نصب می‌شوند و Moon VPN آن‌ها را باز می‌کند.
+صفحه‌ی «برنامه‌ها» فهرستی از ابزارهای رایگان و شناخته‌شده‌ی عبور از فیلترینگ را نشان می‌دهد. برنامه‌هایی که موتور متن‌باز و قابل‌جاسازی دارند (Orbot، برنامه‌ی رسمی Geph، Lantern، Proton VPN، Windscribe، Outline، OpenVPN Connect) از طریق گوگل‌پلی یا سایت رسمی نصب می‌شوند و Moon VPN آن‌ها را باز می‌کند.
 
 **Turbo VPN**، **Argo Plus** و **Mami VPN** برنامه‌ها یا سرویس‌های اختصاصی و بسته هستند (Argo Plus و Mami سرویس‌های خصوصی خودِ MLM VPN هستند) و کد یا سروری برای استفاده‌ی رایگان در اختیار برنامه‌های دیگر نمی‌گذارند؛ به همین دلیل Moon VPN آن‌ها را فقط به‌عنوان اطلاعات و لینک معرفی می‌کند و موتوری برایشان ارائه نمی‌دهد.
 
 ## منابع کانفیگ
 
-- **کانال‌های عمومی تلگرام**: به‌صورت پیش‌فرض از چند کانال عمومی که کانفیگ رایگان منتشر می‌کنند خوانده می‌شود. برنامه صفحه‌ی عمومی `https://t.me/s/<channel>` را می‌خواند و لینک‌های `vless://`، `vmess://`، `trojan://` و `ss://` را استخراج می‌کند. در تنظیمات می‌توانید کانال اضافه یا حذف کنید (فقط کانال‌های **عمومی** قابل خواندن هستند؛ کانال‌های خصوصی یا لینک‌های دعوت پشتیبانی نمی‌شوند).
+- **کانال‌های عمومی تلگرام**: به‌صورت پیش‌فرض از چند کانال عمومی که کانفیگ رایگان منتشر می‌کنند خوانده می‌شود. برنامه صفحه‌ی عمومی `https://t.me/s/<channel>` را می‌خواند و لینک‌های `vless://`، `vmess://`، `trojan://`، `ss://` و `wireguard://` را استخراج می‌کند. در تنظیمات می‌توانید کانال اضافه یا حذف کنید (فقط کانال‌های **عمومی** قابل خواندن هستند؛ کانال‌های خصوصی یا لینک‌های دعوت پشتیبانی نمی‌شوند).
 - **لینک اشتراک (Subscription)**: آدرس‌های اشتراک (متن ساده یا Base64) را در تنظیمات اضافه کنید.
+- **لیست‌های عمومی WireGuard رایگان**: چند لیست عمومی روی GitHub به‌صورت خودکار خوانده می‌شوند و حداکثر ۱۰۰ سرور WireGuard ساده به لیست سرورها اضافه می‌شود (لینک‌های AmneziaWG رد می‌شوند).
 - **کانفیگ دستی**: از دکمه‌ی «افزودن کانفیگ» در صفحه‌ی سرورها می‌توانید لینک دلخواه خودتان را وارد کنید. کانفیگ‌های دستی هنگام به‌روزرسانی خودکار حذف نمی‌شوند.
 
 به‌روزرسانی خودکار هر ۲۴ ساعت یک بار در پس‌زمینه (با WorkManager و فقط وقتی اینترنت وصل باشد) انجام می‌شود و در تنظیمات قابل خاموش کردن است.
@@ -74,6 +77,7 @@ Psiphon و WARP به هیچ کانفیگ یا اشتراکی نیاز ندارن
 - **VMess**: WebSocket، TCP (با هدر HTTP)، gRPC، H2، HTTPUpgrade، XHTTP، mKCP — با TLS
 - **Trojan**: TLS / Reality روی TCP، WebSocket، gRPC و ...
 - **Shadowsocks**: SIP002 و فرمت قدیمی (Base64) — پلاگین‌های SS (مانند v2ray-plugin/obfs) پشتیبانی نمی‌شوند
+- **WireGuard**: لینک‌های `wireguard://` (کلید خصوصی، آدرس، reserved، کلید عمومی، MTU، preshared key) — پارامترهای AmneziaWG (`wnoise`، `wpayloadsize`) پشتیبانی نمی‌شوند
 
 ## تنظیمات
 
@@ -118,12 +122,13 @@ keyPassword=...
 
 ```
 app/src/main/java/com/moonvpn/app/
-  core/       پارس لینک‌های اشتراک، ساخت کانفیگ Xray، دریافت کانفیگ از تلگرام/اشتراک، ذخیره‌سازی، موتورها (Engines)، WARP و X25519
+  core/       پارس لینک‌های اشتراک، ساخت کانفیگ Xray، دریافت کانفیگ از تلگرام/اشتراک، ذخیره‌سازی، موتورها (Engines)، WARP و X25519، اجرای پروسه‌های بومی (NativeExec) و موتورهای Tor و Geph
   service/    سرویس VPN (TUN)، وضعیت اتصال، سرویس و کلاینت Psiphon (پروسه‌ی جداگانه)
   update/     بررسی به‌روزرسانی GitHub، دانلود و نصب APK، کارگر روزانه
   ui/         صفحه‌ی اصلی، کاشی‌ها، سرورها، هاب برنامه‌ها، تنظیمات و دیالوگ‌ها
   util/       اعلان‌ها
-app/src/main/assets/   کانفیگ و سرورلیست رسمی Psiphon
+app/src/main/assets/   کانفیگ و سرورلیست رسمی Psiphon و باینری موتور Geph (geph/libgeph-arm.so)
+app/src/main/jniLibs/  باینری Tor (libtor.so برای arm64-v8a و armeabi-v7a)
 app/libs/              libv2ray.aar و psiphon-repacked.aar
 tools/repack_psiphon.py  اسکریپت بازبسته‌بندی کتابخانه‌ی Psiphon (تغییر نام پکیج‌ها تا دو runtime گو در یک APK قرار بگیرند)
 ```
@@ -131,8 +136,11 @@ tools/repack_psiphon.py  اسکریپت بازبسته‌بندی کتابخان
 ## محدودیت‌ها و نکات
 
 - برنامه به حساب تلگرام شما وارد نمی‌شود و رمز یا کد ورود نمی‌خواهد؛ فقط کانال‌های **عمومی** را از طریق نسخه‌ی وب تلگرام (`t.me/s/`) می‌خواند.
-- موتورهای Psiphon و WARP به سرورهای خودِ آن سرویس‌ها متصل می‌شوند و در برخی شبکه‌ها ممکن است مسدود باشند؛ در آن صورت از موتور Xray و کانفیگ‌های رایگان استفاده کنید.
+- موتورهای Psiphon، WARP، Tor و Geph به سرورهای خودِ آن سرویس‌ها متصل می‌شوند و در برخی شبکه‌ها ممکن است مسدود باشند؛ در آن صورت از موتور Xray و کانفیگ‌های رایگان استفاده کنید.
+- موتور Tor فقط اتصال مستقیم دارد (بدون پل و بدون obfs4/meek/snowflake) و ترافیک UDP ممکن است از آن عبور نکند.
+- موتور Geph از نسخه‌ی ۳۲ بیتی ARM موتور رسمی استفاده می‌کند و از طریق لینکر سیستم اجرا می‌شود؛ روی دستگاه‌هایی که `/system/bin/linker` ندارند در دسترس نیست. Tor روی معماری x86_64 در دسترس نیست.
 - کانفیگ‌های رایگان ممکن است بعد از مدتی از کار بیفتند؛ با به‌روزرسانی روزانه، سرورهای جدید جایگزین می‌شوند.
+- موتورهای Tor و Geph روی دستگاه واقعی آزمایش نشده‌اند (فقط ساخت و تست‌های واحد انجام شده است)؛ اگر روی گوشی شما کار نکردند، از موتور Xray یا Psiphon استفاده کنید.
 - این برنامه فقط یک کلاینت است و هیچ سرور یا اشتراکی ارائه نمی‌دهد.
 - لطفاً فقط از کانفیگ‌ها و سرویس‌های قانونی استفاده کنید و قوانین محل زندگی خود را رعایت کنید.
 
@@ -141,7 +149,11 @@ tools/repack_psiphon.py  اسکریپت بازبسته‌بندی کتابخان
 - هسته‌ی اتصال: [Xray-core](https://github.com/XTLS/Xray-core) از طریق [AndroidLibXrayLite](https://github.com/2dust/AndroidLibXrayLite)
 - موتور Psiphon: کتابخانه‌ی رسمی [Psiphon](https://psiphon.ca) بر پایه‌ی [psiphon-tunnel-core](https://github.com/Psiphon-Labs/psiphon-tunnel-core) (GPL-3.0) به‌همراه سرورلیست و کانفیگ رسمی
 - موتور WARP: سرویس رایگان [Cloudflare WARP](https://one.one.one.one) از طریق API ثبت‌نام عمومی و پروتکل WireGuard در Xray
+- موتور Tor: باینری `libtor.so` (Tor 0.4.9.18، BSD-3-Clause، همراه با OpenSSL 3.5.10 به‌صورت استاتیک) از نسخه‌ی رسمی [Orbot](https://github.com/guardianproject/orbot-android) (BSD-3-Clause)
+- موتور Geph: باینری رسمی [Geph 5](https://github.com/geph-official/geph5) (MPL-2.0)؛ مقادیر بروکر و کد پروتکل کنترلی اقتباس‌شده از [MLM VPN](https://github.com/mlmvpn) (GPL-3.0)
+- لیست‌های عمومی سرورهای رایگان WireGuard روی GitHub (morpheusadam/v2ray-config، Argh73/VpnConfigCollector، Argh94/Proxy-List، Argh94/V2RayAutoConfig، 10ium/VpnClashFaCollector)
 - الهام گرفته از [v2rayNG](https://github.com/2dust/v2rayNG) و [MLM VPN](https://github.com/mlmvpn) (GPL-3.0)
+- متن کامل مجوزهای مؤلفه‌های همراه: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
 - مجوز: [GPL-3.0](LICENSE)
 
 </div>
@@ -150,7 +162,7 @@ tools/repack_psiphon.py  اسکریپت بازبسته‌بندی کتابخان
 
 ## English
 
-**Moon VPN** is a free, open-source Android VPN client with three connection engines: **Xray-core** (VLESS, VMess, Trojan and Shadowsocks share links — V2Ray / v2rayNG / NPV configs), **Psiphon** and **Cloudflare WARP**.
+**Moon VPN** is a free, open-source Android VPN client with five connection engines: **Xray-core** (VLESS, VMess, Trojan, Shadowsocks and WireGuard share links — V2Ray / v2rayNG / NPV configs), **Psiphon**, **Cloudflare WARP**, **Tor** and **Geph**.
 
 ### Features
 
@@ -166,11 +178,13 @@ tools/repack_psiphon.py  اسکریپت بازبسته‌بندی کتابخان
 
 | Engine | What it does | Cost |
 |---|---|---|
-| **Xray** | VLESS / VMess / Trojan / Shadowsocks configs fetched from public Telegram channels and subscriptions | Free |
+| **Xray** | VLESS / VMess / Trojan / Shadowsocks / WireGuard configs fetched from public Telegram channels, subscriptions and public free WireGuard lists | Free |
 | **Psiphon** | Official Psiphon library (psiphon-tunnel-core) with the official embedded server list; runs in its own process and traffic is routed through Xray to its local SOCKS proxy | Free |
 | **Cloudflare WARP** | Registers a free WARP account automatically and connects with WireGuard inside Xray | Free |
+| **Tor** | The Tor core (0.4.9 from Orbot) as a separate process; traffic goes through its local SOCKS proxy. **No bridges** and no obfs4/meek/snowflake transports | Free |
+| **Geph** | The official Geph 5 engine as a separate process; a free account (proof-of-work puzzle) is created on the phone itself, no e-mail and no password | Free |
 
-Psiphon and WARP need no config or subscription — pick the engine and connect.
+Psiphon, WARP, Tor and Geph need no config or subscription — pick the engine and connect. The first Geph connection may take a few minutes because the free account is created on the device.
 
 ### App hub
 
@@ -194,16 +208,25 @@ Requires Android 7.0 (API 24) or newer.
 ### Usage
 
 1. Open the app. On first launch configs are fetched automatically from the configured public Telegram channels and subscriptions.
-2. Pick an engine from the home tile grid (Psiphon, WARP or Xray) and tap the big power button to connect. If no server is selected, the first available one is picked.
+2. Pick an engine from the home tile grid (Psiphon, WARP, Tor, Geph or Xray) and tap the big power button to connect. If no server is selected, the first available one is picked.
 3. Tap the server card or "Servers" to view, search, ping, select, add (share link) or delete (long-press) profiles.
 4. Tap "Refresh configs" on the home screen (or pull to refresh on the Servers screen) to update the list immediately.
 5. The search box above the tiles filters tiles by Persian/English name.
 
 ### Config sources
 
-- **Public Telegram channels** (default list included): the app reads the public web preview `https://t.me/s/<channel>` and extracts `vless://`, `vmess://`, `trojan://` and `ss://` links. Only public channels work; private channels/invite links are not supported. Channels are editable in Settings.
+- **Public Telegram channels** (default list included): the app reads the public web preview `https://t.me/s/<channel>` and extracts `vless://`, `vmess://`, `trojan://`, `ss://` and `wireguard://` links. Only public channels work; private channels/invite links are not supported. Channels are editable in Settings.
 - **Subscription URLs**: plain-text or Base64-encoded subscription bodies, editable in Settings.
+- **Public free WireGuard lists**: a few public GitHub lists are read automatically and up to 100 plain WireGuard servers are added to the server list (AmneziaWG links are rejected).
 - **Manual configs**: share links added by hand are kept across automatic refreshes.
+
+### Protocols
+
+- **VLESS**: TCP, WebSocket, gRPC, XHTTP/SplitHTTP, HTTPUpgrade, H2, mKCP — with TLS, Reality and `xtls-rprx-vision` flow
+- **VMess**: WebSocket, TCP (HTTP header), gRPC, H2, HTTPUpgrade, XHTTP, mKCP — with TLS
+- **Trojan**: TLS / Reality over TCP, WebSocket, gRPC, …
+- **Shadowsocks**: SIP002 and the legacy Base64 format — SS plugins (v2ray-plugin/obfs) are not supported
+- **WireGuard**: `wireguard://` links (private key, address, reserved, public key, MTU, pre-shared key) — AmneziaWG parameters (`wnoise`, `wpayloadsize`) are not supported
 
 ### Contact
 
@@ -226,7 +249,10 @@ Requirements: JDK 17, Android SDK Platform 36, Build-Tools 36.
 
 - The app never logs into a Telegram account; it only reads public channel previews.
 - Free public configs may stop working over time; the daily refresh replaces them.
-- Psiphon and WARP rely on their own networks and may be blocked on some networks; in that case use the Xray engine with free configs.
+- The Tor and Geph engines have not been tried on a physical device (build and unit tests only); if they do not work on your phone, use the Xray or Psiphon engine.
+- Psiphon, WARP, Tor and Geph rely on their own networks and may be blocked on some networks; in that case use the Xray engine with free configs.
+- The Tor engine is direct-only (no bridges, no obfs4/meek/snowflake) and UDP traffic may not pass through it.
+- The Geph engine is the official 32-bit ARM build, started through the system linker, so it is unavailable on devices without `/system/bin/linker` or without 32-bit ARM support. Tor is unavailable on x86_64.
 - Moon VPN is only a client and does not provide servers or subscriptions.
 - Use it only for lawful purposes and in accordance with the laws that apply to you.
 
@@ -235,5 +261,9 @@ Requirements: JDK 17, Android SDK Platform 36, Build-Tools 36.
 - Core: [Xray-core](https://github.com/XTLS/Xray-core) via [AndroidLibXrayLite](https://github.com/2dust/AndroidLibXrayLite)
 - Psiphon engine: official [Psiphon](https://psiphon.ca) library based on [psiphon-tunnel-core](https://github.com/Psiphon-Labs/psiphon-tunnel-core) (GPL-3.0), with the official embedded server list and config
 - WARP engine: free [Cloudflare WARP](https://one.one.one.one) service via its public registration API and WireGuard in Xray
+- Tor engine: `libtor.so` (Tor 0.4.9.18, BSD-3-Clause, with OpenSSL 3.5.10 statically linked) taken from the official [Orbot](https://github.com/guardianproject/orbot-android) release (BSD-3-Clause)
+- Geph engine: official [Geph 5](https://github.com/geph-official/geph5) binary (MPL-2.0); broker values and the control-protocol code are adapted from [MLM VPN](https://github.com/mlmvpn) (GPL-3.0)
+- Public free WireGuard server lists on GitHub (morpheusadam/v2ray-config, Argh73/VpnConfigCollector, Argh94/Proxy-List, Argh94/V2RayAutoConfig, 10ium/VpnClashFaCollector)
 - Inspired by [v2rayNG](https://github.com/2dust/v2rayNG) and [MLM VPN](https://github.com/mlmvpn) (GPL-3.0)
+- Full license texts of the bundled components: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
 - License: [GPL-3.0](LICENSE)

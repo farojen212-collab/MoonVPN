@@ -20,6 +20,7 @@ object XrayConfig {
                 "vmess" -> vmessOutbound(l)
                 "trojan" -> trojanOutbound(l)
                 "ss" -> ssOutbound(l)
+                "wireguard" -> wireguardOutbound(l)
                 else -> null
             }
         } catch (_: Exception) {
@@ -33,7 +34,7 @@ object XrayConfig {
         val servers: List<String>? = null
     )
 
-    const val PSIPHON_DNS_TAG = "dns-internal"
+    const val SOCKS_DNS_TAG = "dns-internal"
 
     fun buildFullConfig(link: String, hosts: Map<String, List<String>>, opts: Options): String? {
         val outbound = buildOutbound(link) ?: return null
@@ -66,7 +67,7 @@ object XrayConfig {
         return buildRoot(proxy, emptyMap(), opts, DnsPlan())
     }
 
-    fun buildPsiphonConfig(socksPort: Int, opts: Options): String {
+    fun buildSocksConfig(socksPort: Int, opts: Options): String {
         val server = JSONObject().put("address", "127.0.0.1").put("port", socksPort)
         val proxy = JSONObject()
             .put("tag", "proxy")
@@ -74,7 +75,7 @@ object XrayConfig {
             .put("settings", JSONObject().put("servers", JSONArray().put(server)))
         val plan = DnsPlan(
             forceTunDns = true,
-            tag = PSIPHON_DNS_TAG,
+            tag = SOCKS_DNS_TAG,
             servers = listOf("https://1.1.1.1/dns-query", "https://8.8.8.8/dns-query")
         )
         return buildRoot(proxy, emptyMap(), opts, plan)
@@ -271,6 +272,24 @@ object XrayConfig {
             )
         )
         return JSONObject().put("tag", "proxy").put("protocol", "shadowsocks").put("settings", settings)
+    }
+
+    private fun wireguardOutbound(link: String): JSONObject? {
+        val p = ShareLinkParser.parseWireGuard(link) ?: return null
+        val endpoint = if (':' in p.host) "[${p.host}]:${p.port}" else "${p.host}:${p.port}"
+        val peer = JSONObject()
+            .put("publicKey", p.publicKey)
+            .put("endpoint", endpoint)
+            .put("allowedIPs", JSONArray(listOf("0.0.0.0/0", "::/0")))
+        if (p.preSharedKey.isNotBlank()) peer.put("preSharedKey", p.preSharedKey)
+        val settings = JSONObject()
+            .put("secretKey", p.privateKey)
+            .put("address", JSONArray(p.addresses))
+            .put("peers", JSONArray().put(peer))
+            .put("mtu", p.mtu)
+            .put("noKernelTun", true)
+        if (p.reserved.isNotEmpty()) settings.put("reserved", JSONArray(p.reserved))
+        return JSONObject().put("tag", "proxy").put("protocol", "wireguard").put("settings", settings)
     }
 
     private fun baseOutbound(

@@ -65,7 +65,7 @@ class XrayConfigEngineTest {
 
     @Test
     fun psiphonConfigRoutesTrafficAndDnsThroughLocalSocks() {
-        val json = XrayConfig.buildPsiphonConfig(1080, XrayConfig.Options())
+        val json = XrayConfig.buildSocksConfig(1080, XrayConfig.Options())
         val root = JSONObject(json)
 
         val proxy = root.getJSONArray("outbounds").getJSONObject(0)
@@ -75,7 +75,7 @@ class XrayConfigEngineTest {
         assertEquals(1080, server.getInt("port"))
 
         val dns = root.getJSONObject("dns")
-        assertEquals(XrayConfig.PSIPHON_DNS_TAG, dns.getString("tag"))
+        assertEquals(XrayConfig.SOCKS_DNS_TAG, dns.getString("tag"))
         assertEquals("https://1.1.1.1/dns-query", dns.getJSONArray("servers").getString(0))
         assertEquals("https://8.8.8.8/dns-query", dns.getJSONArray("servers").getString(1))
 
@@ -87,7 +87,7 @@ class XrayConfigEngineTest {
             if (rule.optString("outboundTag") == "dns-out" && rule.optString("port") == "53") tunDns = true
             val inbound = rule.optJSONArray("inboundTag")
             if (rule.optString("outboundTag") == "proxy" &&
-                inbound != null && inbound.optString(0) == XrayConfig.PSIPHON_DNS_TAG
+                inbound != null && inbound.optString(0) == XrayConfig.SOCKS_DNS_TAG
             ) {
                 internalDnsToProxy = true
             }
@@ -98,7 +98,7 @@ class XrayConfigEngineTest {
 
     @Test
     fun psiphonConfigKeepsBypassIranRules() {
-        val json = XrayConfig.buildPsiphonConfig(9050, XrayConfig.Options(bypassIran = true))
+        val json = XrayConfig.buildSocksConfig(9050, XrayConfig.Options(bypassIran = true))
         val rules = rulesOf(JSONObject(json))
         var irDomain = false
         var irIp = false

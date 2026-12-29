@@ -20,8 +20,21 @@ object ShareLinkParser {
         val name: String
     )
 
+    data class WgParts(
+        val privateKey: String,
+        val host: String,
+        val port: Int,
+        val publicKey: String,
+        val addresses: List<String>,
+        val reserved: List<Int>,
+        val mtu: Int,
+        val preSharedKey: String,
+        val name: String
+    )
+
     private val IPV4 = Regex("^\\d{1,3}(\\.\\d{1,3}){3}$")
     private val SS_METHOD = Regex("^[a-z0-9\\-_]+$")
+    private val WG_KEY = Regex("^[A-Za-z0-9+/=_-]{43,44}$")
     private val INVISIBLE = Regex("[\\u200b-\\u200f\\u202a-\\u202e\\u2060-\\u2069\\ufeff]")
 
     fun isIp(host: String): Boolean {
@@ -65,6 +78,7 @@ object ShareLinkParser {
                 "vmess" -> parseVmess(l, source)
                 "trojan" -> parseTrojan(l, source)
                 "ss" -> parseSs(l, source)
+                "wireguard" -> parseWireGuardProfile(l, source)
                 else -> null
             }
         } catch (_: Exception) {
@@ -108,6 +122,41 @@ object ShareLinkParser {
     private fun parseSs(link: String, source: String): Profile? {
         val p = parseSsParts(link) ?: return null
         return Profile(Codec.sha1Hex(link), link, p.name, "ss", p.host, p.port, source, System.currentTimeMillis())
+    }
+
+    private fun parseWireGuardProfile(link: String, source: String): Profile? {
+        val p = parseWireGuard(link) ?: return null
+        return Profile(Codec.sha1Hex(link), link, p.name, "wireguard", p.host, p.port, source, System.currentTimeMillis())
+    }
+
+    /**
+     * A `wireguard://` share link. AmneziaWG's obfuscation parameters are rejected: they need
+     * their own client, Xray's wireguard outbound cannot speak them.
+     */
+    fun parseWireGuard(link: String): WgParts? {
+        val u = parseUri(link) ?: return null
+        val q = u.query
+        if (q.keys.any { it.startsWith("wnoise") || it == "wpayloadsize" }) return null
+        val privateKey = u.userInfo.trim()
+        if (!WG_KEY.matches(privateKey)) return null
+        val publicKey = (q["publickey"] ?: q["pubkey"]).orEmpty().trim()
+        if (!WG_KEY.matches(publicKey)) return null
+        val addresses = q["address"].orEmpty().split(",").map { it.trim() }.filter { it.isNotEmpty() }
+        if (addresses.isEmpty()) return null
+        val reserved = q["reserved"].orEmpty().split(",").mapNotNull { it.trim().toIntOrNull() }
+        if (reserved.any { it !in 0..255 }) return null
+        val mtu = q["mtu"]?.trim()?.toIntOrNull()?.takeIf { it in 576..1500 } ?: 1280
+        return WgParts(
+            privateKey = privateKey,
+            host = u.host,
+            port = u.port,
+            publicKey = publicKey,
+            addresses = addresses,
+            reserved = reserved,
+            mtu = mtu,
+            preSharedKey = q["presharedkey"].orEmpty().trim(),
+            name = cleanName(u.fragment, "WireGuard ${u.host}")
+        )
     }
 
     fun decodeVmess(link: String): JSONObject? {

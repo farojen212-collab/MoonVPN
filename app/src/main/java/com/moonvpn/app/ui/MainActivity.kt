@@ -138,8 +138,8 @@ class MainActivity : AppCompatActivity() {
             Tile("xray", getString(R.string.tile_xray), R.drawable.ic_server, R.color.tile_blue, engine == Engines.XRAY, "xray vless vmess trojan shadowsocks کانفیگ رایگان"),
             Tile("servers", getString(R.string.tile_servers), R.drawable.ic_server, R.color.tile_indigo, false, "servers سرورها کانفیگ"),
             Tile("refresh", refreshLabel, R.drawable.ic_refresh, R.color.tile_green, false, "refresh update بروزرسانی سرورها"),
-            Tile("tor", getString(R.string.tile_tor), R.drawable.ic_globe, R.color.tile_teal, false, "tor orbot تور"),
-            Tile("geph", getString(R.string.tile_geph), R.drawable.ic_bolt, R.color.tile_red, false, "geph گف"),
+            Tile("tor", getString(R.string.tile_tor), R.drawable.ic_globe, R.color.tile_teal, engine == Engines.TOR, "tor orbot تور"),
+            Tile("geph", getString(R.string.tile_geph), R.drawable.ic_bolt, R.color.tile_red, engine == Engines.GEPH, "geph گف"),
             Tile("lantern", getString(R.string.tile_lantern), R.drawable.ic_radio, R.color.tile_amber, false, "lantern لانترن"),
             Tile("turbo", getString(R.string.tile_turbo), R.drawable.ic_bolt, R.color.tile_cyan, false, "turbo vpn توربو"),
             Tile("argo", getString(R.string.tile_argo), R.drawable.ic_bolt, R.color.tile_pink, false, "argo plus آرگو پلاس"),
@@ -159,18 +159,31 @@ class MainActivity : AppCompatActivity() {
             "psiphon" -> selectEngine(Engines.PSIPHON)
             "warp" -> selectEngine(Engines.WARP)
             "xray" -> selectEngine(Engines.XRAY)
+            "tor" -> selectEngine(Engines.TOR)
+            "geph" -> selectEngine(Engines.GEPH)
             "servers" -> startActivity(Intent(this, ServersActivity::class.java))
             "refresh" -> refreshConfigs(manual = true)
             "update" -> updateInfo?.let { updateUi.show(it) } ?: checkAppUpdate(true)
             "settings" -> startActivity(Intent(this, SettingsActivity::class.java))
             "support" -> openUrl("https://t.me/Sinasrcv")
             "email" -> openUrl("mailto:farojen212@gmail.com")
-            "apps", "tor", "geph", "lantern", "turbo", "argo", "mami", "proton", "windscribe", "outline", "openvpn" ->
+            "apps", "lantern", "turbo", "argo", "mami", "proton", "windscribe", "outline", "openvpn" ->
                 startActivity(Intent(this, AppsActivity::class.java))
         }
     }
 
+    private fun engineAvailable(engine: String): Boolean {
+        if (Engines.available(this, engine)) return true
+        Toast.makeText(
+            this,
+            getString(R.string.err_engine_unavailable, getString(Engines.labelRes(engine))),
+            Toast.LENGTH_LONG
+        ).show()
+        return false
+    }
+
     private fun selectEngine(engine: String) {
+        if (!engineAvailable(engine)) return
         val cur = VpnState.status.value
         val currentProfileId = if (engine == Engines.XRAY) selectedProfile?.id.orEmpty() else cur.profileId
         val alreadySame = cur.isActive && cur.engine == engine && cur.profileId == currentProfileId
@@ -211,6 +224,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun requestStart(engine: String, profileId: String?) {
+        if (!engineAvailable(engine)) return
         val prepare = VpnService.prepare(this)
         if (prepare != null) {
             pendingStart = PendingStart(engine, profileId)
@@ -309,12 +323,16 @@ class MainActivity : AppCompatActivity() {
     private fun engineColor(engine: String): Int = when (engine) {
         Engines.PSIPHON -> R.color.tile_purple
         Engines.WARP -> R.color.tile_orange
+        Engines.TOR -> R.color.tile_teal
+        Engines.GEPH -> R.color.tile_red
         else -> R.color.tile_blue
     }
 
     private fun engineIcon(engine: String): Int = when (engine) {
         Engines.PSIPHON -> R.drawable.ic_shield
         Engines.WARP -> R.drawable.ic_bolt
+        Engines.TOR -> R.drawable.ic_globe
+        Engines.GEPH -> R.drawable.ic_bolt
         else -> R.drawable.ic_server
     }
 

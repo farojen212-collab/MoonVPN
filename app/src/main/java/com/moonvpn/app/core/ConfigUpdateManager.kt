@@ -44,6 +44,19 @@ object ConfigUpdateManager {
                 }
             }
 
+            val wireGuard = ArrayList<Profile>()
+            for (url in ConfigFetcher.FREE_WIREGUARD_SOURCES) {
+                try {
+                    onProgress?.invoke(ConfigFetcher.hostOf(url))
+                    wireGuard += ConfigFetcher.fetchWireGuardList(url)
+                    ok++
+                } catch (e: Exception) {
+                    failed++
+                    errors += "${ConfigFetcher.hostOf(url)}: ${e.message ?: e.javaClass.simpleName}"
+                }
+            }
+            incoming += wireGuard.distinctBy { it.id }.take(ConfigFetcher.MAX_FREE_WIREGUARD)
+
             val merged = ConfigStore.replaceFetched(app, incoming)
             if (incoming.isNotEmpty()) {
                 Prefs.setLastConfigUpdate(app, System.currentTimeMillis())

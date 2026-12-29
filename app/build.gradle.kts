@@ -21,8 +21,8 @@ android {
         applicationId = "com.moonvpn.app"
         minSdk = 24
         targetSdk = 35
-        versionCode = 2
-        versionName = "1.1.0"
+        versionCode = 3
+        versionName = "1.2.0"
         vectorDrawables.useSupportLibrary = true
     }
 
@@ -72,6 +72,11 @@ android {
     packaging {
         resources {
             excludes += setOf("META-INF/DEPENDENCIES", "META-INF/LICENSE*", "META-INF/NOTICE*")
+        }
+        jniLibs {
+            // libtor.so is launched as a program from nativeLibraryDir, so it must be extracted to
+            // disk at install time instead of being loaded straight out of the compressed APK.
+            useLegacyPackaging = true
         }
     }
 }

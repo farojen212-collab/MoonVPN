@@ -15,9 +15,11 @@ import com.moonvpn.app.R
 import com.moonvpn.app.core.ConfigStore
 import com.moonvpn.app.core.CoreRuntime
 import com.moonvpn.app.core.Engines
+import com.moonvpn.app.core.GephEngine
 import com.moonvpn.app.core.HostResolver
 import com.moonvpn.app.core.Prefs
 import com.moonvpn.app.core.ShareLinkParser
+import com.moonvpn.app.core.TorEngine
 import com.moonvpn.app.core.WarpManager
 import com.moonvpn.app.core.XrayConfig
 import com.moonvpn.app.util.Notifier
@@ -44,6 +46,7 @@ class MoonVpnService : VpnService() {
     private val commandMutex = Mutex()
     private var statsJob: Job? = null
     private var psiphonWatchJob: Job? = null
+    private var processWatchJob: Job? = null
     private var tunInterface: ParcelFileDescriptor? = null
     private var controller: CoreController? = null
     private var psiphon: PsiphonClient? = null
@@ -92,10 +95,14 @@ class MoonVpnService : VpnService() {
         statsJob = null
         psiphonWatchJob?.cancel()
         psiphonWatchJob = null
+        processWatchJob?.cancel()
+        processWatchJob = null
         scope.cancel()
         if (c != null) runCatching { c.stopLoop() }
         if (pfd != null) runCatching { pfd.close() }
         client?.stop()
+        TorEngine.stop()
+        GephEngine.stop()
         if (VpnState.status.value.phase != VpnState.Phase.STOPPED) {
             VpnState.set(VpnState.Status())
         }
@@ -154,6 +161,34 @@ class MoonVpnService : VpnService() {
                     fail(getString(R.string.err_psiphon_failed, e.message ?: ""), profileId, engine)
                     return
                 }
+            } else if (engine == Engines.TOR) {
+                socksPort = try {
+                    withTimeout(TOR_START_TIMEOUT_MS) {
+                        TorEngine.start(this@MoonVpnService) { pct ->
+                            updateNotification(getString(R.string.notif_connecting), getString(R.string.tor_bootstrap, pct))
+                        }
+                    }
+                } catch (e: CancellationException) {
+                    TorEngine.stop()
+                    throw e
+                } catch (e: Exception) {
+                    fail(e.message ?: e.javaClass.simpleName, profileId, engine)
+                    return
+                }
+            } else if (engine == Engines.GEPH) {
+                socksPort = try {
+                    withTimeout(GEPH_START_TIMEOUT_MS) {
+                        GephEngine.start(this@MoonVpnService) { text ->
+                            updateNotification(getString(R.string.notif_connecting), text)
+                        }
+                    }
+                } catch (e: CancellationException) {
+                    GephEngine.stop()
+                    throw e
+                } catch (e: Exception) {
+                    fail(e.message ?: e.javaClass.simpleName, profileId, engine)
+                    return
+                }
             }
 
             val opts = XrayConfig.Options(
@@ -209,6 +244,7 @@ class MoonVpnService : VpnService() {
                 watchPsiphon(client, profileId, target)
             } else {
                 markConnected(profileId, engine, target)
+                if (engine == Engines.TOR || engine == Engines.GEPH) watchProcess(engine, profileId)
             }
         } catch (e: CancellationException) {
             throw e
@@ -233,8 +269,20 @@ class MoonVpnService : VpnService() {
                 )
             }
             Engines.PSIPHON -> Target(
-                XrayConfig.buildPsiphonConfig(socksPort, opts),
+                XrayConfig.buildSocksConfig(socksPort, opts),
                 getString(R.string.engine_psiphon),
+                "127.0.0.1:$socksPort",
+                "socks"
+            )
+            Engines.TOR -> Target(
+                XrayConfig.buildSocksConfig(socksPort, opts),
+                getString(R.string.engine_tor),
+                "127.0.0.1:$socksPort",
+                "socks"
+            )
+            Engines.GEPH -> Target(
+                XrayConfig.buildSocksConfig(socksPort, opts),
+                getString(R.string.engine_geph),
                 "127.0.0.1:$socksPort",
                 "socks"
             )
@@ -276,6 +324,7 @@ class MoonVpnService : VpnService() {
                         return@launch
                     }
                     PsiphonIpc.STATE_ERROR, PsiphonIpc.STATE_STOPPED -> {
+                        psiphonWatchJob = null
                         commandMutex.withLock {
                             fail(getString(R.string.err_psiphon_failed, client.message), profileId, Engines.PSIPHON)
                         }
@@ -283,8 +332,32 @@ class MoonVpnService : VpnService() {
                     }
                 }
                 if (SystemClock.elapsedRealtime() - startedAt > PSIPHON_CONNECT_TIMEOUT_MS) {
+                    psiphonWatchJob = null
                     commandMutex.withLock {
                         fail(getString(R.string.err_psiphon_timeout), profileId, Engines.PSIPHON)
+                    }
+                    return@launch
+                }
+            }
+        }
+    }
+
+    private fun watchProcess(engine: String, profileId: String) {
+        processWatchJob?.cancel()
+        processWatchJob = scope.launch {
+            while (isActive) {
+                delay(2000)
+                val alive = when (engine) {
+                    Engines.TOR -> TorEngine.running()
+                    Engines.GEPH -> GephEngine.running()
+                    else -> true
+                }
+                if (!alive) {
+                    // stopCore() cancels this job, so drop the reference first or fail() would be
+                    // cancelled before it can publish the error.
+                    processWatchJob = null
+                    commandMutex.withLock {
+                        fail(getString(R.string.err_engine_died, getString(Engines.labelRes(engine))), profileId, engine)
                     }
                     return@launch
                 }
@@ -318,6 +391,8 @@ class MoonVpnService : VpnService() {
         statsJob = null
         psiphonWatchJob?.cancel()
         psiphonWatchJob = null
+        processWatchJob?.cancel()
+        processWatchJob = null
         val c = controller
         val pfd = tunInterface
         val client = psiphon
@@ -329,6 +404,8 @@ class MoonVpnService : VpnService() {
         withContext(Dispatchers.IO) {
             if (c != null) runCatching { c.stopLoop() }
             if (pfd != null) runCatching { pfd.close() }
+            TorEngine.stop()
+            GephEngine.stop()
         }
     }
 
@@ -408,6 +485,8 @@ class MoonVpnService : VpnService() {
         private const val VPN_IPV6 = "fc00::10:10:14:1"
         private const val PSIPHON_PORT_TIMEOUT_MS = 60_000L
         private const val PSIPHON_CONNECT_TIMEOUT_MS = 120_000L
+        private const val TOR_START_TIMEOUT_MS = 180_000L
+        private const val GEPH_START_TIMEOUT_MS = 25 * 60_000L
 
         fun start(ctx: Context, engine: String, profileId: String? = null) {
             val i = Intent(ctx, MoonVpnService::class.java)

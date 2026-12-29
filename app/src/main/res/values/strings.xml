@@ -57,7 +57,7 @@
     <string name="servers_title">Servers</string>
     <string name="search_hint">Search servers…</string>
     <string name="add_config">Add config</string>
-    <string name="add_config_hint">Paste a vless:// vmess:// trojan:// or ss:// link</string>
+    <string name="add_config_hint">Paste a vless:// vmess:// trojan:// ss:// or wireguard:// link</string>
     <string name="add_config_invalid">Invalid config link</string>
     <string name="add_config_added">Server added</string>
     <string name="total_servers">%1$d servers</string>
@@ -108,7 +108,7 @@
     <string name="section_app">App</string>
     <string name="check_update">Check for app update</string>
     <string name="checking_update">Checking…</string>
-    <string name="about_text">Moon VPN is a free and open-source VPN client (GPL-3.0) with no ads and no paid tiers. Engines: Psiphon (official Psiphon library), Cloudflare WARP (WireGuard) and Xray/V2Ray for free VLESS/VMess/Trojan/Shadowsocks configs. Core: Xray-core via AndroidLibXrayLite. Inspired by the open-source v2rayNG and MLM VPN projects.</string>
+    <string name="about_text">Moon VPN is a free and open-source VPN client (GPL-3.0) with no ads and no paid tiers. Engines: Psiphon (official Psiphon library), Cloudflare WARP (WireGuard), Tor, Geph and Xray/V2Ray for free VLESS/VMess/Trojan/Shadowsocks/WireGuard configs. Core: Xray-core via AndroidLibXrayLite. Inspired by the open-source v2rayNG and MLM VPN projects.</string>
     <string name="contact">Contact</string>
     <string name="contact_telegram">Telegram: @Sinasrcv</string>
     <string name="contact_email">Email: farojen212@gmail.com</string>
@@ -120,12 +120,28 @@
     <string name="engine_xray">Free configs (Xray)</string>
     <string name="engine_warp">WARP (Cloudflare)</string>
     <string name="engine_psiphon">Psiphon</string>
-    <string name="engine_xray_desc">VLESS / VMess / Trojan / Shadowsocks servers fetched daily from public channels and subscriptions.</string>
+    <string name="engine_tor">Tor</string>
+    <string name="engine_geph">Geph</string>
+    <string name="engine_xray_desc">VLESS / VMess / Trojan / Shadowsocks / WireGuard servers fetched daily from public channels and subscriptions.</string>
     <string name="engine_warp_desc">Free Cloudflare WARP (WireGuard). No account or config needed.</string>
     <string name="engine_psiphon_desc">Free circumvention network with built-in servers. No sign-up needed.</string>
+    <string name="engine_tor_desc">Free onion network, three hops. Direct connections only (no bridges).</string>
+    <string name="engine_geph_desc">Free network built for heavy censorship. Free account created on the phone, no sign-up.</string>
     <string name="err_warp_failed">WARP registration failed: %1$s</string>
     <string name="err_psiphon_failed">Psiphon failed: %1$s</string>
     <string name="err_psiphon_timeout">Psiphon took too long to connect. Please try again.</string>
+    <string name="err_tor_unavailable">Tor is not available on this device</string>
+    <string name="err_tor_failed">Tor failed: %1$s</string>
+    <string name="err_tor_timeout">Tor took too long to build its circuits. Please try again.</string>
+    <string name="tor_bootstrap">Tor bootstrap %1$d%%</string>
+    <string name="err_geph_unavailable">Geph is not available on this device</string>
+    <string name="err_geph_failed">Geph failed: %1$s</string>
+    <string name="err_geph_timeout">Geph took too long to connect. Please try again.</string>
+    <string name="err_geph_register_timeout">The Geph account puzzle did not finish in 20 minutes. Please try again.</string>
+    <string name="geph_registering">Creating a free Geph account… %1$d%%</string>
+    <string name="geph_connecting">Geph is connecting to an exit…</string>
+    <string name="err_engine_died">%1$s stopped unexpectedly</string>
+    <string name="err_engine_unavailable">%1$s is not available on this device</string>
 
     <!-- Home -->
     <string name="connect_label">Connect</string>
@@ -143,7 +159,7 @@
     <string name="tile_servers">Servers</string>
     <string name="tile_refresh">Update servers</string>
     <string name="tile_refreshing">Fetching…</string>
-    <string name="tile_tor">Tor (Orbot)</string>
+    <string name="tile_tor">Tor</string>
     <string name="tile_geph">Geph</string>
     <string name="tile_lantern">Lantern</string>
     <string name="tile_turbo">Turbo VPN</string>
@@ -161,7 +177,7 @@
     <!-- Engines & apps hub -->
     <string name="apps_title">Engines &amp; apps</string>
     <string name="apps_subtitle">Free engines inside Moon VPN + free apps to install</string>
-    <string name="apps_intro">Moon VPN has three free engines built in: Psiphon, Cloudflare WARP and free Xray configs (VLESS / VMess / Trojan / Shadowsocks), refreshed daily. The apps below are separate free services: they cannot be embedded inside Moon VPN, but you can open or install them from here in one tap.</string>
+    <string name="apps_intro">Moon VPN has five free engines built in: Psiphon, Cloudflare WARP, Tor, Geph and free Xray configs (VLESS / VMess / Trojan / Shadowsocks / WireGuard), refreshed daily. The apps below are separate free services: they cannot be embedded inside Moon VPN, but you can open or install them from here in one tap.</string>
     <string name="apps_section_builtin">Built into Moon VPN</string>
     <string name="apps_section_external">Free apps &amp; services</string>
     <string name="apps_disclaimer">Apps marked “proprietary” are closed-source services owned by their companies and are not part of Moon VPN; Moon VPN never bundles, modifies or resells them.</string>
@@ -179,7 +195,9 @@
     <string name="apps_free_badge">Free app</string>
     <string name="apps_embedded_psiphon_desc">Built-in engine. Free, no account. Runs in its own process and routes traffic through Xray.</string>
     <string name="apps_embedded_warp_desc">Built-in engine. Free Cloudflare WARP (WireGuard) with automatic registration.</string>
-    <string name="apps_embedded_xray_desc">Built-in engine. Free VLESS / VMess / Trojan / Shadowsocks servers refreshed daily from public channels.</string>
+    <string name="apps_embedded_xray_desc">Built-in engine. Free VLESS / VMess / Trojan / Shadowsocks / WireGuard servers refreshed daily from public channels.</string>
+    <string name="apps_embedded_tor_desc">Built-in engine. Free Tor (onion network) with no bridges; slow, but hard to block.</string>
+    <string name="apps_embedded_geph_desc">Built-in engine. Free Geph account created on the phone; built for heavy censorship.</string>
     <string name="ext_orbot_name">Orbot (Tor)</string>
     <string name="ext_orbot_desc">Free and open-source Tor for Android; routes traffic through several relays.</string>
     <string name="ext_geph_name">Geph</string>
@@ -197,7 +215,7 @@
     <string name="ext_openvpn_name">OpenVPN Connect</string>
     <string name="ext_openvpn_desc">Official OpenVPN client; needs an .ovpn profile.</string>
     <string name="ext_argo_name">Argo Plus</string>
-    <string name="ext_argo_desc">Argo Plus is a private service of MLM VPN itself — it is not an independent app and cannot be used from other apps. Moon VPN offers Psiphon, WARP and free Xray configs instead.</string>
+    <string name="ext_argo_desc">Argo Plus is a private service of MLM VPN itself — it is not an independent app and cannot be used from other apps. Moon VPN offers Psiphon, WARP, Tor, Geph and free Xray configs instead.</string>
     <string name="ext_mami_name">Mami VPN</string>
-    <string name="ext_mami_desc">Mami VPN is a closed service that MLM VPN connects to; its keys and servers are not public, so other apps cannot add it. Use Psiphon, WARP or free Xray configs in Moon VPN instead.</string>
+    <string name="ext_mami_desc">Mami VPN is a closed service that MLM VPN connects to; its keys and servers are not public, so other apps cannot add it. Use Psiphon, WARP, Tor, Geph or free Xray configs in Moon VPN instead.</string>
 </resources>

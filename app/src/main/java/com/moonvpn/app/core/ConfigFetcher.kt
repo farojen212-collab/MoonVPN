@@ -3,10 +3,21 @@ package com.moonvpn.app.core
 import java.net.URI
 
 object ConfigFetcher {
-    private val LINK_REGEX = Regex("(?:vless|vmess|trojan|ss)://[^\\s<>\"'\\\\]+")
+    private val LINK_REGEX = Regex("(?:vless|vmess|trojan|ss|wireguard)://[^\\s<>\"'\\\\]+")
     private val TRAILING = charArrayOf('.', ',', ';', '،', '؛', ')', ']', '>', '»', '"', '\'')
     private val CHANNEL_NAME = Regex("^[A-Za-z0-9_]{3,64}$")
     private val INVISIBLE = Regex("[\\u200b-\\u200f\\u2060\\ufeff]")
+
+    const val MAX_FREE_WIREGUARD = 100
+
+    /** Public lists of free WireGuard servers; only plain WireGuard links are usable. */
+    val FREE_WIREGUARD_SOURCES = listOf(
+        "https://raw.githubusercontent.com/morpheusadam/v2ray-config/main/subs/bundles/wireguard.txt",
+        "https://raw.githubusercontent.com/Argh73/VpnConfigCollector/main/Splitted-By-Protocol/WireGuard.txt",
+        "https://raw.githubusercontent.com/Argh94/Proxy-List/main/WireGuard.txt",
+        "https://raw.githubusercontent.com/Argh94/V2RayAutoConfig/main/configs/WireGuard.txt",
+        "https://raw.githubusercontent.com/10ium/VpnClashFaCollector/main/sub/all/wireguard.txt"
+    )
 
     fun extractLinks(html: String): List<String> {
         val text = INVISIBLE.replace(Codec.htmlUnescape(html), "")
@@ -21,7 +32,10 @@ object ConfigFetcher {
     fun decodeSubscription(body: String): List<String> {
         val text = body.trim()
         if (text.isEmpty()) return emptyList()
-        val direct = text.lines().map { it.trim() }.filter { it.startsWith("vless://") || it.startsWith("vmess://") || it.startsWith("trojan://") || it.startsWith("ss://") }
+        val direct = text.lines().map { it.trim() }.filter {
+            it.startsWith("vless://") || it.startsWith("vmess://") || it.startsWith("trojan://") ||
+                it.startsWith("ss://") || it.startsWith("wireguard://")
+        }
         if (direct.isNotEmpty()) return direct.distinct()
         val decoded = Codec.base64DecodeToString(text) ?: return emptyList()
         return decoded.lines().map { it.trim() }.filter { "://" in it }.distinct()
@@ -55,6 +69,9 @@ object ConfigFetcher {
         val source = "sub:" + hostOf(u)
         return decodeSubscription(body).mapNotNull { ShareLinkParser.parse(it, source) }
     }
+
+    fun fetchWireGuardList(url: String): List<Profile> =
+        fetchSubscription(url).filter { it.protocol == "wireguard" }
 
     fun hostOf(url: String): String {
         return try {

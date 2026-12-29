@@ -53,6 +53,14 @@ class AppsActivity : AppCompatActivity() {
         row.btnAppAction.setText(R.string.apps_use)
         row.btnAppAction.isEnabled = !active
         row.btnAppAction.setOnClickListener {
+            if (!Engines.available(this, engine)) {
+                android.widget.Toast.makeText(
+                    this,
+                    getString(R.string.err_engine_unavailable, getString(Engines.labelRes(engine))),
+                    android.widget.Toast.LENGTH_LONG
+                ).show()
+                return@setOnClickListener
+            }
             Prefs.setEngine(this, engine)
             if (VpnState.status.value.isActive) {
                 val profileId = if (engine == Engines.XRAY) {
