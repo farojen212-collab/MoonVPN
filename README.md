@@ -2,10 +2,11 @@
 
 <div dir="rtl">
 
-**Moon VPN** یک فیلترشکن رایگان، متن‌باز و سریع برای اندروید است که هسته‌ی آن **Xray-core** است و از پروتکل‌های VLESS، VMess، Trojan و Shadowsocks (کانفیگ‌های V2Ray / v2rayNG / NPV) پشتیبانی می‌کند.
+**Moon VPN** یک فیلترشکن رایگان، متن‌باز و سریع برای اندروید است که سه موتور اتصال دارد: **Xray-core** (پروتکل‌های VLESS، VMess، Trojan و Shadowsocks — کانفیگ‌های V2Ray / v2rayNG / NPV)، **Psiphon** و **Cloudflare WARP**.
 
 - ۱۰۰٪ رایگان، بدون تبلیغات، بدون ثبت‌نام و بدون جمع‌آوری اطلاعات
 - رابط کاربری تیره و مدرن با پشتیبانی کامل از **فارسی** و انگلیسی
+- صفحه‌ی اصلی به سبک کلاینت‌های چندموتوره: کارت موتور، دکمه‌ی بزرگ اتصال، سرعت و حجم، کارت سرور، جستجو و شبکه‌ی کاشی‌ها (Psiphon، WARP، Xray، سرورها، Tor، Geph، Lantern، Turbo، Argo Plus، Mami، برنامه‌ها، به‌روزرسانی، تنظیمات، پشتیبانی)
 - حالت VPN (TUN) با مسیریابی کامل از پروکسی (Global)
 - دریافت خودکار کانفیگ‌های رایگان از کانال‌های عمومی تلگرام و لینک‌های اشتراک، **هر روز به‌صورت خودکار**
 - تست پینگ سرورها، جستجو، افزودن کانفیگ دستی، حذف و انتخاب سرور
@@ -30,9 +31,26 @@
 ## نحوه‌ی استفاده
 
 1. برنامه را باز کنید. در اولین اجرا، کانفیگ‌ها به‌صورت خودکار از کانال‌های تلگرام و اشتراک‌های تنظیم‌شده دریافت می‌شوند.
-2. دکمه‌ی بزرگ روشن/خاموش را بزنید تا VPN متصل شود. اگر سروری انتخاب نشده باشد، اولین سرور موجود انتخاب می‌شود.
+2. موتور دلخواه را از شبکه‌ی کاشی‌های صفحه‌ی اصلی انتخاب کنید (Psiphon، WARP یا Xray) و دکمه‌ی بزرگ روشن/خاموش را بزنید تا VPN متصل شود. اگر سروری انتخاب نشده باشد، اولین سرور موجود انتخاب می‌شود.
 3. با لمس کارت سرور یا دکمه‌ی «سرورها» می‌توانید لیست سرورها را ببینید، جستجو کنید، پینگ بگیرید، سرور دلخواه را انتخاب کنید، کانفیگ جدید اضافه کنید یا با نگه‌داشتن روی هر سرور آن را حذف کنید.
 4. دکمه‌ی «به‌روزرسانی کانفیگ‌ها» در صفحه‌ی اصلی (یا کشیدن به پایین در صفحه‌ی سرورها) لیست سرورها را فوراً تازه می‌کند.
+5. کادر جستجوی بالای کاشی‌ها، کاشی‌ها را بر اساس نام فارسی/انگلیسی فیلتر می‌کند.
+
+## موتورهای اتصال
+
+| موتور | توضیح | هزینه |
+|---|---|---|
+| **Xray** | کانفیگ‌های VLESS / VMess / Trojan / Shadowsocks که از کانال‌های عمومی تلگرام و اشتراک‌ها دریافت می‌شوند | رایگان |
+| **Psiphon** | کتابخانه‌ی رسمی Psiphon (psiphon-tunnel-core) همراه با سرورلیست رسمی داخل برنامه؛ در پروسه‌ی جداگانه اجرا می‌شود و ترافیک از طریق Xray به پروکسی SOCKS محلی آن هدایت می‌شود | رایگان |
+| **Cloudflare WARP** | ثبت‌نام خودکار حساب رایگان WARP و اتصال WireGuard از طریق هسته‌ی Xray | رایگان |
+
+Psiphon و WARP به هیچ کانفیگ یا اشتراکی نیاز ندارند؛ فقط موتور را انتخاب کنید و وصل شوید.
+
+## سایر برنامه‌ها (هاب برنامه‌ها)
+
+صفحه‌ی «برنامه‌ها» فهرستی از ابزارهای رایگان و شناخته‌شده‌ی عبور از فیلترینگ را نشان می‌دهد. برنامه‌هایی که موتور متن‌باز و قابل‌جاسازی دارند (Tor/Orbot، Geph، Lantern، Proton VPN، Windscribe، Outline، OpenVPN Connect) از طریق گوگل‌پلی یا سایت رسمی نصب می‌شوند و Moon VPN آن‌ها را باز می‌کند.
+
+**Turbo VPN**، **Argo Plus** و **Mami VPN** برنامه‌ها یا سرویس‌های اختصاصی و بسته هستند (Argo Plus و Mami سرویس‌های خصوصی خودِ MLM VPN هستند) و کد یا سروری برای استفاده‌ی رایگان در اختیار برنامه‌های دیگر نمی‌گذارند؛ به همین دلیل Moon VPN آن‌ها را فقط به‌عنوان اطلاعات و لینک معرفی می‌کند و موتوری برایشان ارائه نمی‌دهد.
 
 ## منابع کانفیگ
 
@@ -100,16 +118,20 @@ keyPassword=...
 
 ```
 app/src/main/java/com/moonvpn/app/
-  core/       پارس لینک‌های اشتراک، ساخت کانفیگ Xray، دریافت کانفیگ از تلگرام/اشتراک، ذخیره‌سازی
-  service/    سرویس VPN (TUN) و وضعیت اتصال
+  core/       پارس لینک‌های اشتراک، ساخت کانفیگ Xray، دریافت کانفیگ از تلگرام/اشتراک، ذخیره‌سازی، موتورها (Engines)، WARP و X25519
+  service/    سرویس VPN (TUN)، وضعیت اتصال، سرویس و کلاینت Psiphon (پروسه‌ی جداگانه)
   update/     بررسی به‌روزرسانی GitHub، دانلود و نصب APK، کارگر روزانه
-  ui/         صفحه‌ی اصلی، سرورها، تنظیمات و دیالوگ‌ها
+  ui/         صفحه‌ی اصلی، کاشی‌ها، سرورها، هاب برنامه‌ها، تنظیمات و دیالوگ‌ها
   util/       اعلان‌ها
+app/src/main/assets/   کانفیگ و سرورلیست رسمی Psiphon
+app/libs/              libv2ray.aar و psiphon-repacked.aar
+tools/repack_psiphon.py  اسکریپت بازبسته‌بندی کتابخانه‌ی Psiphon (تغییر نام پکیج‌ها تا دو runtime گو در یک APK قرار بگیرند)
 ```
 
 ## محدودیت‌ها و نکات
 
 - برنامه به حساب تلگرام شما وارد نمی‌شود و رمز یا کد ورود نمی‌خواهد؛ فقط کانال‌های **عمومی** را از طریق نسخه‌ی وب تلگرام (`t.me/s/`) می‌خواند.
+- موتورهای Psiphon و WARP به سرورهای خودِ آن سرویس‌ها متصل می‌شوند و در برخی شبکه‌ها ممکن است مسدود باشند؛ در آن صورت از موتور Xray و کانفیگ‌های رایگان استفاده کنید.
 - کانفیگ‌های رایگان ممکن است بعد از مدتی از کار بیفتند؛ با به‌روزرسانی روزانه، سرورهای جدید جایگزین می‌شوند.
 - این برنامه فقط یک کلاینت است و هیچ سرور یا اشتراکی ارائه نمی‌دهد.
 - لطفاً فقط از کانفیگ‌ها و سرویس‌های قانونی استفاده کنید و قوانین محل زندگی خود را رعایت کنید.
@@ -117,7 +139,9 @@ app/src/main/java/com/moonvpn/app/
 ## اعتبارها و مجوز
 
 - هسته‌ی اتصال: [Xray-core](https://github.com/XTLS/Xray-core) از طریق [AndroidLibXrayLite](https://github.com/2dust/AndroidLibXrayLite)
-- الهام گرفته از [v2rayNG](https://github.com/2dust/v2rayNG) و کلاینت‌های محبوب VPN
+- موتور Psiphon: کتابخانه‌ی رسمی [Psiphon](https://psiphon.ca) بر پایه‌ی [psiphon-tunnel-core](https://github.com/Psiphon-Labs/psiphon-tunnel-core) (GPL-3.0) به‌همراه سرورلیست و کانفیگ رسمی
+- موتور WARP: سرویس رایگان [Cloudflare WARP](https://one.one.one.one) از طریق API ثبت‌نام عمومی و پروتکل WireGuard در Xray
+- الهام گرفته از [v2rayNG](https://github.com/2dust/v2rayNG) و [MLM VPN](https://github.com/mlmvpn) (GPL-3.0)
 - مجوز: [GPL-3.0](LICENSE)
 
 </div>
@@ -126,16 +150,33 @@ app/src/main/java/com/moonvpn/app/
 
 ## English
 
-**Moon VPN** is a free, open-source Android VPN client powered by **Xray-core**. It supports VLESS, VMess, Trojan and Shadowsocks share links (V2Ray / v2rayNG / NPV configs).
+**Moon VPN** is a free, open-source Android VPN client with three connection engines: **Xray-core** (VLESS, VMess, Trojan and Shadowsocks share links — V2Ray / v2rayNG / NPV configs), **Psiphon** and **Cloudflare WARP**.
 
 ### Features
 
 - 100% free, no ads, no account, no analytics
 - Dark Material UI with full Persian (RTL) and English localization
+- Multi-engine home screen: engine card, big power button, live speeds/totals, server card, search box and a tile grid (Psiphon, WARP, Xray, Servers, Tor, Geph, Lantern, Turbo, Argo Plus, Mami, Apps, Update, Settings, Support)
 - VPN (TUN) service using Xray's built-in tun inbound; global routing by default, optional "Bypass Iran" routing, optional IPv6 and local DNS
 - Automatic daily config refresh from public Telegram channels (via `https://t.me/s/<channel>`) and subscription URLs, scheduled with WorkManager; manual refresh any time
 - Server list with search, latency test (ping), manual "Add config" dialog, long-press delete
 - **In-app updates**: checks GitHub Releases (`farojen212-collab/MoonVPN`), shows a banner/notification and a dialog with release notes and size, downloads the APK matching the device ABI with progress, and launches the system installer (with "Later" and "Skip this version" options)
+
+### Engines
+
+| Engine | What it does | Cost |
+|---|---|---|
+| **Xray** | VLESS / VMess / Trojan / Shadowsocks configs fetched from public Telegram channels and subscriptions | Free |
+| **Psiphon** | Official Psiphon library (psiphon-tunnel-core) with the official embedded server list; runs in its own process and traffic is routed through Xray to its local SOCKS proxy | Free |
+| **Cloudflare WARP** | Registers a free WARP account automatically and connects with WireGuard inside Xray | Free |
+
+Psiphon and WARP need no config or subscription — pick the engine and connect.
+
+### App hub
+
+The "Apps" screen lists well-known free circumvention tools. Tools with an open, embeddable engine (Tor/Orbot, Geph, Lantern, Proton VPN, Windscribe, Outline, OpenVPN Connect) can be installed from Google Play or their official site and opened from Moon VPN.
+
+**Turbo VPN**, **Argo Plus** and **Mami VPN** are proprietary, closed apps/services (Argo Plus and Mami are MLM VPN's own private services). They expose no code or servers for third-party apps, so Moon VPN only lists them as informational entries and does not provide an engine for them.
 
 ### Download
 
@@ -153,9 +194,10 @@ Requires Android 7.0 (API 24) or newer.
 ### Usage
 
 1. Open the app. On first launch configs are fetched automatically from the configured public Telegram channels and subscriptions.
-2. Tap the big power button to connect. If no server is selected, the first available one is picked.
+2. Pick an engine from the home tile grid (Psiphon, WARP or Xray) and tap the big power button to connect. If no server is selected, the first available one is picked.
 3. Tap the server card or "Servers" to view, search, ping, select, add (share link) or delete (long-press) profiles.
 4. Tap "Refresh configs" on the home screen (or pull to refresh on the Servers screen) to update the list immediately.
+5. The search box above the tiles filters tiles by Persian/English name.
 
 ### Config sources
 
@@ -178,15 +220,20 @@ Requirements: JDK 17, Android SDK Platform 36, Build-Tools 36.
 ./gradlew assembleRelease      # signed release (requires key.properties + keystore)
 ```
 
+`app/libs/psiphon-repacked.aar` is produced from the official `ca.psiphon.aar` by `python -I tools/repack_psiphon.py <ca.psiphon.aar> app/libs/psiphon-repacked.aar` (it renames the gomobile runtime so two Go runtimes can live in one APK).
+
 ### Notes
 
 - The app never logs into a Telegram account; it only reads public channel previews.
 - Free public configs may stop working over time; the daily refresh replaces them.
+- Psiphon and WARP rely on their own networks and may be blocked on some networks; in that case use the Xray engine with free configs.
 - Moon VPN is only a client and does not provide servers or subscriptions.
 - Use it only for lawful purposes and in accordance with the laws that apply to you.
 
 ### Credits & License
 
 - Core: [Xray-core](https://github.com/XTLS/Xray-core) via [AndroidLibXrayLite](https://github.com/2dust/AndroidLibXrayLite)
-- Inspired by [v2rayNG](https://github.com/2dust/v2rayNG) and popular VPN clients
+- Psiphon engine: official [Psiphon](https://psiphon.ca) library based on [psiphon-tunnel-core](https://github.com/Psiphon-Labs/psiphon-tunnel-core) (GPL-3.0), with the official embedded server list and config
+- WARP engine: free [Cloudflare WARP](https://one.one.one.one) service via its public registration API and WireGuard in Xray
+- Inspired by [v2rayNG](https://github.com/2dust/v2rayNG) and [MLM VPN](https://github.com/mlmvpn) (GPL-3.0)
 - License: [GPL-3.0](LICENSE)

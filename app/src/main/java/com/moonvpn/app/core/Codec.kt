@@ -58,6 +58,30 @@ object Codec {
         return sb.toString()
     }
 
+    fun base64Encode(bytes: ByteArray): String {
+        val alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+        val sb = StringBuilder((bytes.size * 4 + 2) / 3)
+        var i = 0
+        while (i + 2 < bytes.size) {
+            val n = ((bytes[i].toInt() and 0xFF) shl 16) or ((bytes[i + 1].toInt() and 0xFF) shl 8) or (bytes[i + 2].toInt() and 0xFF)
+            sb.append(alphabet[(n shr 18) and 63]).append(alphabet[(n shr 12) and 63])
+                .append(alphabet[(n shr 6) and 63]).append(alphabet[n and 63])
+            i += 3
+        }
+        when (bytes.size - i) {
+            1 -> {
+                val n = (bytes[i].toInt() and 0xFF) shl 16
+                sb.append(alphabet[(n shr 18) and 63]).append(alphabet[(n shr 12) and 63]).append("==")
+            }
+            2 -> {
+                val n = ((bytes[i].toInt() and 0xFF) shl 16) or ((bytes[i + 1].toInt() and 0xFF) shl 8)
+                sb.append(alphabet[(n shr 18) and 63]).append(alphabet[(n shr 12) and 63])
+                    .append(alphabet[(n shr 6) and 63]).append('=')
+            }
+        }
+        return sb.toString()
+    }
+
     fun percentDecode(s: String): String {
         if ('%' !in s) return s
         val sb = StringBuilder(s.length)

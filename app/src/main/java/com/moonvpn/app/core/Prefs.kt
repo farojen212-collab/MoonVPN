@@ -60,6 +60,12 @@ object Prefs {
     fun selectedId(c: Context): String = sp(c).getString("selected_id", null).orEmpty()
     fun setSelectedId(c: Context, id: String?) = sp(c).edit().putString("selected_id", id.orEmpty()).apply()
 
+    fun engine(c: Context): String = sp(c).getString("engine", Engines.XRAY).orEmpty().ifBlank { Engines.XRAY }
+    fun setEngine(c: Context, engine: String) = sp(c).edit().putString("engine", engine).apply()
+
+    fun warpAccount(c: Context): String = sp(c).getString("warp_account", null).orEmpty()
+    fun setWarpAccount(c: Context, json: String?) = sp(c).edit().putString("warp_account", json.orEmpty()).apply()
+
     fun skippedUpdateVersion(c: Context): String = sp(c).getString("skipped_update", null).orEmpty()
     fun setSkippedUpdateVersion(c: Context, v: String?) = sp(c).edit().putString("skipped_update", v.orEmpty()).apply()
 

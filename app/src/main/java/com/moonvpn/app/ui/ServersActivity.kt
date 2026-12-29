@@ -14,6 +14,7 @@ import com.moonvpn.app.R
 import com.moonvpn.app.core.ConfigStore
 import com.moonvpn.app.core.ConfigUpdateManager
 import com.moonvpn.app.core.CoreRuntime
+import com.moonvpn.app.core.Engines
 import com.moonvpn.app.core.Prefs
 import com.moonvpn.app.core.Profile
 import com.moonvpn.app.core.ShareLinkParser
@@ -82,9 +83,10 @@ class ServersActivity : AppCompatActivity() {
 
     private fun select(p: Profile) {
         Prefs.setSelectedId(this, p.id)
+        Prefs.setEngine(this, Engines.XRAY)
         adapter.setSelected(p.id)
-        if (VpnState.status.value.phase == VpnState.Phase.CONNECTED) {
-            MoonVpnService.reconnectIfActive(this, p.id)
+        if (VpnState.status.value.isActive) {
+            MoonVpnService.reconnectIfActive(this, p.id, Engines.XRAY)
         }
         Toast.makeText(this, R.string.server_selected, Toast.LENGTH_SHORT).show()
     }
@@ -144,13 +146,14 @@ class ServersActivity : AppCompatActivity() {
                 all
             }
             Prefs.setSelectedId(this@ServersActivity, profile.id)
+            Prefs.setEngine(this@ServersActivity, Engines.XRAY)
             adapter.setSelected(profile.id)
             query = ""
             binding.etSearch.setText("")
             applyFilter()
             Toast.makeText(this@ServersActivity, R.string.add_config_added, Toast.LENGTH_SHORT).show()
-            if (VpnState.status.value.phase == VpnState.Phase.CONNECTED) {
-                MoonVpnService.reconnectIfActive(this@ServersActivity, profile.id)
+            if (VpnState.status.value.isActive) {
+                MoonVpnService.reconnectIfActive(this@ServersActivity, profile.id, Engines.XRAY)
             }
         }
     }

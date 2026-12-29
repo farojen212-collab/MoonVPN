@@ -12,6 +12,7 @@ object VpnState {
         val profileName: String = "",
         val host: String = "",
         val protocol: String = "",
+        val engine: String = "",
         val error: String = "",
         val connectedAt: Long = 0L,
         val speedUp: Long = 0L,

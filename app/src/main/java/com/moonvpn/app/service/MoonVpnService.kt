@@ -14,10 +14,11 @@ import androidx.core.content.ContextCompat
 import com.moonvpn.app.R
 import com.moonvpn.app.core.ConfigStore
 import com.moonvpn.app.core.CoreRuntime
+import com.moonvpn.app.core.Engines
 import com.moonvpn.app.core.HostResolver
 import com.moonvpn.app.core.Prefs
-import com.moonvpn.app.core.Profile
 import com.moonvpn.app.core.ShareLinkParser
+import com.moonvpn.app.core.WarpManager
 import com.moonvpn.app.core.XrayConfig
 import com.moonvpn.app.util.Notifier
 import kotlinx.coroutines.CancellationException
@@ -32,15 +33,20 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeout
 import libv2ray.CoreController
 
 class MoonVpnService : VpnService() {
 
+    private data class Target(val config: String, val name: String, val host: String, val protocol: String)
+
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val commandMutex = Mutex()
     private var statsJob: Job? = null
+    private var psiphonWatchJob: Job? = null
     private var tunInterface: ParcelFileDescriptor? = null
     private var controller: CoreController? = null
+    private var psiphon: PsiphonClient? = null
     private var running = false
     private var lastNotifText = ""
 
@@ -58,10 +64,11 @@ class MoonVpnService : VpnService() {
             return START_NOT_STICKY
         }
         promoteToForeground(getString(R.string.notif_connecting), "")
+        val engine = Engines.normalize(intent?.getStringExtra(EXTRA_ENGINE) ?: Prefs.engine(this))
         val profileId = intent?.getStringExtra(EXTRA_PROFILE_ID)?.takeIf { it.isNotBlank() }
             ?: Prefs.selectedId(this)
         scope.launch {
-            commandMutex.withLock { startVpn(profileId) }
+            commandMutex.withLock { startVpn(profileId, engine) }
         }
         return START_STICKY
     }
@@ -76,14 +83,19 @@ class MoonVpnService : VpnService() {
     override fun onDestroy() {
         val c = controller
         val pfd = tunInterface
+        val client = psiphon
         controller = null
         tunInterface = null
+        psiphon = null
         running = false
         statsJob?.cancel()
         statsJob = null
+        psiphonWatchJob?.cancel()
+        psiphonWatchJob = null
         scope.cancel()
         if (c != null) runCatching { c.stopLoop() }
         if (pfd != null) runCatching { pfd.close() }
+        client?.stop()
         if (VpnState.status.value.phase != VpnState.Phase.STOPPED) {
             VpnState.set(VpnState.Status())
         }
@@ -115,49 +127,60 @@ class MoonVpnService : VpnService() {
         }
     }
 
-    private suspend fun startVpn(profileId: String) {
+    private suspend fun startVpn(requestedProfileId: String, requestedEngine: String) {
+        val engine = Engines.normalize(requestedEngine)
+        val profileId = if (engine == Engines.XRAY) requestedProfileId else engine
         val current = VpnState.status.value
-        if (running && current.phase == VpnState.Phase.CONNECTED && current.profileId == profileId) {
+        if (running && current.phase == VpnState.Phase.CONNECTED && current.engine == engine && current.profileId == profileId) {
             updateNotification(getString(R.string.notif_connected), current.profileName)
             return
         }
         try {
             if (running) stopCore()
-            VpnState.set(VpnState.Status(phase = VpnState.Phase.STARTING, profileId = profileId))
+            VpnState.set(VpnState.Status(phase = VpnState.Phase.STARTING, profileId = profileId, engine = engine))
             updateNotification(getString(R.string.notif_connecting), "")
 
-            val profile = withContext(Dispatchers.IO) {
-                ConfigStore.load(applicationContext).firstOrNull { it.id == profileId }
+            var socksPort = 0
+            var client: PsiphonClient? = null
+            if (engine == Engines.PSIPHON) {
+                val c = PsiphonClient(this)
+                psiphon = c
+                client = c
+                socksPort = try {
+                    withTimeout(PSIPHON_PORT_TIMEOUT_MS) { c.start().await() }
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    fail(getString(R.string.err_psiphon_failed, e.message ?: ""), profileId, engine)
+                    return
+                }
             }
-            if (profile == null) {
-                fail(getString(R.string.err_no_profile), profileId)
+
+            val opts = XrayConfig.Options(
+                bypassIran = Prefs.bypassIran(applicationContext),
+                localDns = Prefs.localDns(applicationContext),
+                dnsServers = listOf(Prefs.vpnDns(applicationContext)),
+                mtu = MTU
+            )
+            val target = try {
+                withContext(Dispatchers.IO) { buildTarget(engine, profileId, opts, socksPort) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                fail(e.message ?: e.javaClass.simpleName, profileId, engine)
                 return
             }
             VpnState.update {
-                it.copy(profileName = profile.name, host = "${profile.host}:${profile.port}", protocol = profile.protocol, error = "")
-            }
-
-            val configJson = withContext(Dispatchers.IO) {
-                val opts = XrayConfig.Options(
-                    bypassIran = Prefs.bypassIran(applicationContext),
-                    localDns = Prefs.localDns(applicationContext),
-                    dnsServers = listOf(Prefs.vpnDns(applicationContext)),
-                    mtu = MTU
-                )
-                XrayConfig.buildFullConfig(profile.raw, HostResolver.resolve(profile.host), opts)
-            }
-            if (configJson == null) {
-                fail(getString(R.string.err_invalid_config), profile.id)
-                return
+                it.copy(profileName = target.name, host = target.host, protocol = target.protocol, error = "")
             }
 
             if (prepare(this) != null) {
-                fail(VpnState.ERROR_NEED_PERMISSION, profile.id)
+                fail(VpnState.ERROR_NEED_PERMISSION, profileId, engine)
                 return
             }
-            val pfd = establishTun(profile)
+            val pfd = establishTun()
             if (pfd == null) {
-                fail(getString(R.string.err_vpn_establish), profile.id)
+                fail(getString(R.string.err_vpn_establish), profileId, engine)
                 return
             }
 
@@ -166,7 +189,7 @@ class MoonVpnService : VpnService() {
                     CoreRuntime.ensureEnv(applicationContext)
                     val c = CoreRuntime.newController()
                     try {
-                        c.startLoop(configJson, pfd.fd)
+                        c.startLoop(target.config, pfd.fd)
                     } catch (e: Throwable) {
                         runCatching { c.stopLoop() }
                         throw e
@@ -177,32 +200,101 @@ class MoonVpnService : VpnService() {
                 }
             } catch (e: Throwable) {
                 runCatching { pfd.close() }
-                fail(e.message ?: e.javaClass.simpleName, profile.id)
+                fail(e.message ?: e.javaClass.simpleName, profileId, engine)
                 return
             }
 
-            VpnState.set(
-                VpnState.Status(
-                    phase = VpnState.Phase.CONNECTED,
-                    profileId = profile.id,
-                    profileName = profile.name,
-                    host = "${profile.host}:${profile.port}",
-                    protocol = profile.protocol,
-                    connectedAt = System.currentTimeMillis()
-                )
-            )
-            updateNotification(getString(R.string.notif_connected), profile.name)
-            startStatsLoop()
+            if (client != null) {
+                updateNotification(getString(R.string.notif_connecting), target.name)
+                watchPsiphon(client, profileId, target)
+            } else {
+                markConnected(profileId, engine, target)
+            }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            fail(e.message ?: e.javaClass.simpleName, profileId)
+            fail(e.message ?: e.javaClass.simpleName, profileId, engine)
         }
     }
 
-    private suspend fun fail(message: String, profileId: String) {
+    private fun buildTarget(engine: String, profileId: String, opts: XrayConfig.Options, socksPort: Int): Target {
+        return when (engine) {
+            Engines.WARP -> {
+                val account = try {
+                    WarpManager.ensureAccount(applicationContext)
+                } catch (e: Exception) {
+                    throw IllegalStateException(getString(R.string.err_warp_failed, e.message ?: ""))
+                }
+                Target(
+                    WarpManager.buildConfig(account, opts),
+                    getString(R.string.engine_warp),
+                    account.endpoint,
+                    "wireguard"
+                )
+            }
+            Engines.PSIPHON -> Target(
+                XrayConfig.buildPsiphonConfig(socksPort, opts),
+                getString(R.string.engine_psiphon),
+                "127.0.0.1:$socksPort",
+                "socks"
+            )
+            else -> {
+                val profile = ConfigStore.load(applicationContext).firstOrNull { it.id == profileId }
+                    ?: throw IllegalStateException(getString(R.string.err_no_profile))
+                val config = XrayConfig.buildFullConfig(profile.raw, HostResolver.resolve(profile.host), opts)
+                    ?: throw IllegalStateException(getString(R.string.err_invalid_config))
+                Target(config, profile.name, "${profile.host}:${profile.port}", profile.protocol)
+            }
+        }
+    }
+
+    private fun markConnected(profileId: String, engine: String, target: Target) {
+        VpnState.set(
+            VpnState.Status(
+                phase = VpnState.Phase.CONNECTED,
+                profileId = profileId,
+                engine = engine,
+                profileName = target.name,
+                host = target.host,
+                protocol = target.protocol,
+                connectedAt = System.currentTimeMillis()
+            )
+        )
+        updateNotification(getString(R.string.notif_connected), target.name)
+        startStatsLoop()
+    }
+
+    private fun watchPsiphon(client: PsiphonClient, profileId: String, target: Target) {
+        psiphonWatchJob?.cancel()
+        psiphonWatchJob = scope.launch {
+            val startedAt = SystemClock.elapsedRealtime()
+            while (isActive) {
+                delay(500)
+                when (client.state) {
+                    PsiphonIpc.STATE_CONNECTED -> {
+                        markConnected(profileId, Engines.PSIPHON, target)
+                        return@launch
+                    }
+                    PsiphonIpc.STATE_ERROR, PsiphonIpc.STATE_STOPPED -> {
+                        commandMutex.withLock {
+                            fail(getString(R.string.err_psiphon_failed, client.message), profileId, Engines.PSIPHON)
+                        }
+                        return@launch
+                    }
+                }
+                if (SystemClock.elapsedRealtime() - startedAt > PSIPHON_CONNECT_TIMEOUT_MS) {
+                    commandMutex.withLock {
+                        fail(getString(R.string.err_psiphon_timeout), profileId, Engines.PSIPHON)
+                    }
+                    return@launch
+                }
+            }
+        }
+    }
+
+    private suspend fun fail(message: String, profileId: String, engine: String) {
         stopCore()
-        VpnState.set(VpnState.Status(phase = VpnState.Phase.STOPPED, profileId = profileId, error = message))
+        VpnState.set(VpnState.Status(phase = VpnState.Phase.STOPPED, profileId = profileId, engine = engine, error = message))
         shutdownService()
     }
 
@@ -224,18 +316,23 @@ class MoonVpnService : VpnService() {
     private suspend fun stopCore() {
         statsJob?.cancel()
         statsJob = null
+        psiphonWatchJob?.cancel()
+        psiphonWatchJob = null
         val c = controller
         val pfd = tunInterface
+        val client = psiphon
         controller = null
         tunInterface = null
+        psiphon = null
         running = false
+        client?.stop()
         withContext(Dispatchers.IO) {
             if (c != null) runCatching { c.stopLoop() }
             if (pfd != null) runCatching { pfd.close() }
         }
     }
 
-    private fun establishTun(profile: Profile): ParcelFileDescriptor? {
+    private fun establishTun(): ParcelFileDescriptor? {
         return try {
             val builder = Builder()
             builder.setMtu(MTU)
@@ -305,14 +402,18 @@ class MoonVpnService : VpnService() {
         const val ACTION_START = "com.moonvpn.app.action.START"
         const val ACTION_STOP = "com.moonvpn.app.action.STOP"
         const val EXTRA_PROFILE_ID = "profile_id"
+        const val EXTRA_ENGINE = "engine"
         private const val MTU = 1500
         private const val VPN_IPV4 = "10.10.14.1"
         private const val VPN_IPV6 = "fc00::10:10:14:1"
+        private const val PSIPHON_PORT_TIMEOUT_MS = 60_000L
+        private const val PSIPHON_CONNECT_TIMEOUT_MS = 120_000L
 
-        fun start(ctx: Context, profileId: String) {
+        fun start(ctx: Context, engine: String, profileId: String? = null) {
             val i = Intent(ctx, MoonVpnService::class.java)
                 .setAction(ACTION_START)
-                .putExtra(EXTRA_PROFILE_ID, profileId)
+                .putExtra(EXTRA_ENGINE, Engines.normalize(engine))
+                .putExtra(EXTRA_PROFILE_ID, profileId.orEmpty())
             ContextCompat.startForegroundService(ctx, i)
         }
 
@@ -324,11 +425,10 @@ class MoonVpnService : VpnService() {
             }
         }
 
-        fun reconnectIfActive(ctx: Context, newProfileId: String? = null) {
+        fun reconnectIfActive(ctx: Context, newProfileId: String? = null, engine: String? = null) {
             val st = VpnState.status.value
-            if (st.phase != VpnState.Phase.CONNECTED) return
-            val id = newProfileId ?: st.profileId
-            start(ctx, id)
+            if (st.phase != VpnState.Phase.CONNECTED && st.phase != VpnState.Phase.STARTING) return
+            start(ctx, engine ?: st.engine.ifBlank { Engines.engine(ctx) }, newProfileId ?: st.profileId)
         }
     }
 }

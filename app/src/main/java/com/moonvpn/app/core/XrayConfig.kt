@@ -27,9 +27,67 @@ object XrayConfig {
         }
     }
 
+    private data class DnsPlan(
+        val forceTunDns: Boolean = false,
+        val tag: String? = null,
+        val servers: List<String>? = null
+    )
+
+    const val PSIPHON_DNS_TAG = "dns-internal"
+
     fun buildFullConfig(link: String, hosts: Map<String, List<String>>, opts: Options): String? {
         val outbound = buildOutbound(link) ?: return null
         applySockopt(outbound, hosts)
+        return buildRoot(outbound, hosts, opts, DnsPlan())
+    }
+
+    fun buildWarpConfig(
+        privateKey: String,
+        ipv4: String,
+        ipv6: String,
+        reserved: List<Int>,
+        endpoint: String,
+        opts: Options
+    ): String {
+        val addresses = JSONArray().put("$ipv4/32")
+        if (ipv6.isNotBlank()) addresses.put("$ipv6/128")
+        val peer = JSONObject()
+            .put("publicKey", WarpManager.PUBLIC_KEY)
+            .put("endpoint", endpoint)
+            .put("allowedIPs", JSONArray(listOf("0.0.0.0/0", "::/0")))
+        val settings = JSONObject()
+            .put("secretKey", privateKey)
+            .put("address", addresses)
+            .put("peers", JSONArray().put(peer))
+            .put("mtu", 1280)
+            .put("reserved", JSONArray(reserved))
+            .put("noKernelTun", true)
+        val proxy = JSONObject().put("tag", "proxy").put("protocol", "wireguard").put("settings", settings)
+        return buildRoot(proxy, emptyMap(), opts, DnsPlan())
+    }
+
+    fun buildPsiphonConfig(socksPort: Int, opts: Options): String {
+        val server = JSONObject().put("address", "127.0.0.1").put("port", socksPort)
+        val proxy = JSONObject()
+            .put("tag", "proxy")
+            .put("protocol", "socks")
+            .put("settings", JSONObject().put("servers", JSONArray().put(server)))
+        val plan = DnsPlan(
+            forceTunDns = true,
+            tag = PSIPHON_DNS_TAG,
+            servers = listOf("https://1.1.1.1/dns-query", "https://8.8.8.8/dns-query")
+        )
+        return buildRoot(proxy, emptyMap(), opts, plan)
+    }
+
+    private fun buildRoot(
+        proxy: JSONObject,
+        hosts: Map<String, List<String>>,
+        opts: Options,
+        plan: DnsPlan
+    ): String {
+        val outbound = proxy
+        val tunDns = opts.localDns || plan.forceTunDns
 
         val root = JSONObject()
         root.put("log", JSONObject().put("loglevel", "warning"))
@@ -71,10 +129,16 @@ object XrayConfig {
         root.put("outbounds", outbounds)
 
         val rules = JSONArray()
-        if (opts.localDns) {
+        if (tunDns) {
             rules.put(
                 JSONObject().put("type", "field").put("inboundTag", JSONArray(listOf("tun")))
                     .put("port", "53").put("outboundTag", "dns-out")
+            )
+        }
+        if (plan.tag != null) {
+            rules.put(
+                JSONObject().put("type", "field").put("inboundTag", JSONArray(listOf(plan.tag)))
+                    .put("outboundTag", "proxy")
             )
         }
         rules.put(
@@ -99,10 +163,11 @@ object XrayConfig {
             hostsJson.put(domain, if (ips.size == 1) ips[0] else JSONArray(ips))
         }
         val servers = JSONArray()
-        if (opts.localDns) {
-            opts.dnsServers.filter { it.isNotBlank() }.forEach { servers.put(it) }
-        }
-        root.put("dns", JSONObject().put("hosts", hostsJson).put("servers", servers))
+        val serverList = plan.servers ?: if (opts.localDns) opts.dnsServers else emptyList()
+        serverList.filter { it.isNotBlank() }.forEach { servers.put(it) }
+        val dns = JSONObject().put("hosts", hostsJson).put("servers", servers)
+        if (plan.tag != null) dns.put("tag", plan.tag)
+        root.put("dns", dns)
         return root.toString()
     }
 

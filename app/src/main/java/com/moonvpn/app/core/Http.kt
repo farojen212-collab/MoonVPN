@@ -12,7 +12,27 @@ object Http {
         "Mozilla/5.0 (Linux; Android 13; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Mobile Safari/537.36"
 
     @Throws(IOException::class)
-    fun get(url: String, timeoutMs: Int = 15000, headers: Map<String, String> = emptyMap()): String {
+    fun post(
+        url: String,
+        body: String,
+        contentType: String = "application/json",
+        timeoutMs: Int = 15000,
+        headers: Map<String, String> = emptyMap()
+    ): String = request("POST", url, body, contentType, timeoutMs, headers)
+
+    @Throws(IOException::class)
+    fun get(url: String, timeoutMs: Int = 15000, headers: Map<String, String> = emptyMap()): String =
+        request("GET", url, null, null, timeoutMs, headers)
+
+    @Throws(IOException::class)
+    private fun request(
+        method: String,
+        url: String,
+        body: String?,
+        contentType: String?,
+        timeoutMs: Int,
+        headers: Map<String, String>
+    ): String {
         var current = URL(url)
         var redirects = 0
         while (true) {
@@ -21,10 +41,16 @@ object Http {
                 conn.connectTimeout = timeoutMs
                 conn.readTimeout = timeoutMs
                 conn.instanceFollowRedirects = false
+                conn.requestMethod = method
                 conn.setRequestProperty("User-Agent", UA)
                 conn.setRequestProperty("Accept", "*/*")
                 conn.setRequestProperty("Accept-Encoding", "gzip")
                 for ((k, v) in headers) conn.setRequestProperty(k, v)
+                if (body != null) {
+                    conn.doOutput = true
+                    if (contentType != null) conn.setRequestProperty("Content-Type", contentType)
+                    conn.outputStream.use { it.write(body.toByteArray(Charsets.UTF_8)) }
+                }
                 val code = conn.responseCode
                 if (code in 300..399) {
                     val loc = conn.getHeaderField("Location") ?: throw IOException("HTTP $code")

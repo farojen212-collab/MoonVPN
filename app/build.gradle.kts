@@ -21,8 +21,8 @@ android {
         applicationId = "com.moonvpn.app"
         minSdk = 24
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "1.1.0"
         vectorDrawables.useSupportLibrary = true
     }
 
@@ -84,6 +84,7 @@ kotlin {
 
 dependencies {
     implementation(files("libs/libv2ray.aar"))
+    implementation(files("libs/psiphon-repacked.aar"))
     implementation("androidx.core:core-ktx:1.17.0")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
     implementation("androidx.appcompat:appcompat:1.7.0")
