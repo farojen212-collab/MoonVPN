@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The list only exposes files this app creates itself (downloaded update APKs).
+-->
+<paths xmlns:android="http://schemas.android.com/apk/res/android">
+    <files-path
+        name="updates"
+        path="updates/" />
+</paths>

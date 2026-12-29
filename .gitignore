@@ -1,0 +1,15 @@
+*.iml
+.gradle/
+/local.properties
+/key.properties
+/.keys/
+/.idea/
+.DS_Store
+/build
+/app/build
+/captures
+.externalNativeBuild
+.cxx
+*.apk
+*.aab
+!app/libs/libv2ray.aar

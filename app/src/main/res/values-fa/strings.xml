@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Moon VPN</string>
+    <string name="tagline">وی‌پی‌ان رایگان • بدون محدودیت</string>
+
+    <string name="channel_status">وضعیت VPN</string>
+    <string name="channel_updates">بروزرسانی برنامه</string>
+    <string name="update_notif_text">نسخه %1$s موجود است. برای بروزرسانی Moon VPN را باز کنید.</string>
+    <string name="notif_stop">قطع اتصال</string>
+    <string name="notif_connecting">در حال اتصال…</string>
+    <string name="notif_connected">متصل</string>
+    <string name="notif_stopping">در حال قطع اتصال…</string>
+
+    <string name="err_no_profile">سروری انتخاب نشده است</string>
+    <string name="err_invalid_config">تنظیمات سرور نامعتبر است</string>
+    <string name="err_vpn_establish">ساخت رابط VPN ممکن نشد</string>
+    <string name="err_permission_denied">اجازه VPN داده نشد</string>
+
+    <string name="status_disconnected">قطع</string>
+    <string name="status_connecting">در حال اتصال…</string>
+    <string name="status_connected">متصل</string>
+    <string name="status_disconnecting">در حال قطع اتصال…</string>
+    <string name="hint_disconnected">برای اتصال لمس کنید</string>
+    <string name="hint_connecting">در حال راه‌اندازی تونل امن…</string>
+    <string name="hint_connected">محافظت‌شده • %1$s</string>
+    <string name="hint_disconnecting">لطفاً صبر کنید…</string>
+    <string name="download_label">دانلود</string>
+    <string name="upload_label">آپلود</string>
+    <string name="totals_format">کل  ↓ %1$s   ↑ %2$s</string>
+
+    <string name="no_server_selected">سروری انتخاب نشده</string>
+    <string name="no_server_hint">برای انتخاب سرور لمس کنید</string>
+    <string name="servers">سرورها</string>
+    <string name="settings">تنظیمات</string>
+    <string name="refresh_configs">بروزرسانی سرورها</string>
+    <string name="refreshing">در حال دریافت سرورها…</string>
+    <string name="refresh_done">%1$d سرور دریافت شد (مجموع %2$d)</string>
+    <string name="refresh_none">هیچ سروری دریافت نشد</string>
+    <string name="refresh_failed_detail">خطا در دریافت: %1$s</string>
+
+    <string name="update_banner">نسخه جدید %1$s موجود است</string>
+    <string name="update_now">به‌روزرسانی</string>
+    <string name="update_later">بعداً</string>
+    <string name="update_skip">رد کردن این نسخه</string>
+    <string name="update_title">به‌روزرسانی Moon VPN</string>
+    <string name="update_notes_fallback">نسخه جدید Moon VPN آماده نصب است.</string>
+    <string name="update_size">حجم: %1$s</string>
+    <string name="downloading">در حال دانلود… %1$d%%</string>
+    <string name="download_failed">دانلود ناموفق بود. اتصال خود را بررسی و دوباره تلاش کنید.</string>
+    <string name="install_permission_needed">اجازه «نصب برنامه‌های ناشناس» را برای Moon VPN فعال کنید و دوباره روی به‌روزرسانی بزنید.</string>
+    <string name="confirm_install">دانلود تمام شد. نصب را در پنجره سیستم تأیید کنید.</string>
+    <string name="no_update">شما آخرین نسخه را دارید</string>
+    <string name="check_update_failed">بررسی بروزرسانی ممکن نشد</string>
+    <string name="app_version">نسخه برنامه: %1$s</string>
+    <string name="core_version">هسته Xray: %1$s</string>
+
+    <string name="servers_title">سرورها</string>
+    <string name="search_hint">جستجوی سرور…</string>
+    <string name="add_config">افزودن کانفیگ</string>
+    <string name="add_config_hint">لینک vless:// یا vmess:// یا trojan:// یا ss:// را بچسبانید</string>
+    <string name="add_config_invalid">لینک کانفیگ نامعتبر است</string>
+    <string name="add_config_added">سرور اضافه شد</string>
+    <string name="total_servers">%1$d سرور</string>
+    <string name="ping">پینگ</string>
+    <string name="pinging">…</string>
+    <string name="ping_failed">ناموفق</string>
+    <string name="ping_ms">%1$d میلی‌ثانیه</string>
+    <string name="delete">حذف</string>
+    <string name="delete_confirm_title">حذف سرور؟</string>
+    <string name="delete_confirm_msg">%1$s از لیست شما حذف می‌شود.</string>
+    <string name="undo">انصراف</string>
+    <string name="selected">انتخاب‌شده</string>
+    <string name="server_selected">سرور انتخاب شد</string>
+    <string name="added">اضافه‌شده</string>
+    <string name="empty_servers">هنوز سروری ندارید.\nبرای دریافت سرورهای رایگان روی بروزرسانی بزنید.</string>
+    <string name="empty_search">سروری با این جستجو پیدا نشد</string>
+    <string name="protocol_format">%1$s</string>
+    <string name="source_prefix">منبع: %1$s</string>
+    <string name="back">بازگشت</string>
+
+    <string name="settings_title">تنظیمات</string>
+    <string name="section_routing">مسیریابی و شبکه</string>
+    <string name="bypass_iran_title">دور زدن سایت‌های ایرانی</string>
+    <string name="bypass_iran_summary">دامنه‌ها و آی‌پی‌های ایرانی مستقیم وصل می‌شوند و بقیه از VPN عبور می‌کنند. خاموش = همه ترافیک از VPN.</string>
+    <string name="ipv6_title">فعال‌سازی IPv6</string>
+    <string name="ipv6_summary">ترافیک IPv6 هم از داخل VPN عبور کند.</string>
+    <string name="local_dns_title">حل DNS با سرور دلخواه</string>
+    <string name="local_dns_summary">پرس‌وجوهای DNS از طریق Xray و سرور DNS زیر انجام شوند.</string>
+    <string name="dns_server_hint">سرور DNS (مثلاً 1.1.1.1)</string>
+    <string name="dns_invalid">یک آدرس IP معتبر وارد کنید</string>
+    <string name="section_sources">منابع سرور</string>
+    <string name="channels_label">کانال‌های تلگرام (نمایش وب عمومی)</string>
+    <string name="subscriptions_label">لینک‌های اشتراک (Subscription)</string>
+    <string name="add_channel_hint">نام کانال یا لینک t.me</string>
+    <string name="add_sub_hint">https://…</string>
+    <string name="add">افزودن</string>
+    <string name="invalid_source">ورودی نامعتبر است</string>
+    <string name="duplicate_source">قبلاً در لیست وجود دارد</string>
+    <string name="reset_defaults">بازگردانی کانال‌های پیش‌فرض</string>
+    <string name="default_channels_restored">کانال‌های پیش‌فرض بازگردانی شد</string>
+    <string name="no_channels">کانالی نیست</string>
+    <string name="section_updates">بروزرسانی‌ها</string>
+    <string name="auto_update_title">بروزرسانی روزانه سرورها</string>
+    <string name="auto_update_summary">هر ۲۴ ساعت یک‌بار سرورهای رایگان از کانال‌ها و اشتراک‌های شما دریافت می‌شوند.</string>
+    <string name="last_update">آخرین بروزرسانی سرورها: %1$s</string>
+    <string name="never">هرگز</string>
+    <string name="refresh_now">دریافت سرورها همین حالا</string>
+    <string name="section_app">برنامه</string>
+    <string name="check_update">بررسی بروزرسانی برنامه</string>
+    <string name="checking_update">در حال بررسی…</string>
+    <string name="about_text">Moon VPN یک کلاینت رایگان و متن‌باز Xray/V2Ray (GPL-3.0) است؛ بدون تبلیغ و بدون نسخه پولی. هسته: Xray-core از طریق AndroidLibXrayLite. با الهام از پروژه متن‌باز v2rayNG.</string>
+    <string name="contact">ارتباط با ما</string>
+    <string name="contact_telegram">تلگرام: @Sinasrcv</string>
+    <string name="contact_email">ایمیل: farojen212@gmail.com</string>
+    <string name="footer_note">Moon VPN • رایگان برای همه</string>
+    <string name="no_app_to_open">برنامه‌ای برای باز کردن این لینک پیدا نشد</string>
+    <string name="updating_other">ذخیره شد. VPN با تنظیمات جدید راه‌اندازی مجدد می‌شود…</string>
+</resources>
